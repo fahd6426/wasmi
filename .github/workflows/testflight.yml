@@ -1,0 +1,76 @@
+name: رفع وسمي على TestFlight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: مفتاح أبل
+        run: |
+          mkdir -p ~/private_keys
+          echo "${{ secrets.ASC_KEY_P8 }}" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          echo "KEY_PATH=$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8" >> $GITHUB_ENV
+          pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
+      - name: تسجيل معرّف التطبيق com.wasmii.app وجلب رقم الفريق
+        run: |
+          python3 - <<'PY'
+          import jwt, time, requests, os, json
+          k=open(os.environ['KEY_PATH']).read()
+          t=jwt.encode({'iss':os.environ['ASC_ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+1100,'aud':'appstoreconnect-v1'},k,algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID']})
+          H={'Authorization':'Bearer '+t,'Content-Type':'application/json'}
+          A='https://api.appstoreconnect.apple.com/v1'
+          r=requests.get(A+'/bundleIds',params={'filter[identifier]':'com.wasmii.app'},headers=H).json()
+          d=[x for x in r.get('data',[]) if x['attributes']['identifier']=='com.wasmii.app']
+          if not d:
+              r=requests.post(A+'/bundleIds',headers=H,json={'data':{'type':'bundleIds','attributes':{'identifier':'com.wasmii.app','name':'Wasmii','platform':'IOS'}}})
+              print('create bundle:',r.status_code,r.text[:300]); d=[r.json()['data']]
+          team=d[0]['attributes']['seedId']; print('TEAM',team)
+          open(os.environ['GITHUB_ENV'],'a').write('TEAM_ID=%s\n'%team)
+          apps=requests.get(A+'/apps',params={'filter[bundleId]':'com.wasmii.app'},headers=H).json().get('data',[])
+          print('APP RECORD:', 'موجود' if apps else 'مو موجود — لازم ينسوّى من App Store Connect')
+          PY
+      - name: تجهيز ملفات الموقع ومشروع iOS
+        working-directory: native
+        run: |
+          npm install --no-audit --no-fund
+          node build-www.js
+          npx cap add ios --packagemanager CocoaPods
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#53341f' --splashBackgroundColor '#1a0d06' || echo "assets skipped"
+          ./ios-setup.sh
+          npx cap sync ios
+      - name: أرشفة وتوقيع
+        working-directory: native/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER=com.wasmii.app \
+            MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} archive | tail -40
+      - name: الرفع على App Store Connect
+        run: |
+          cat > $RUNNER_TEMP/ExportOptions.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>teamID</key><string>$TEAM_ID</string>
+          <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/App.xcarchive -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist \
+            -exportPath $RUNNER_TEMP/export -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -40
+      - name: تنظيف المفتاح
+        if: always()
+        run: rm -rf ~/private_keys
