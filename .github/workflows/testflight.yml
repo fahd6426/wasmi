@@ -51,13 +51,16 @@ jobs:
       - name: أرشفة وتوقيع
         working-directory: native/ios/App
         run: |
+          set -o pipefail
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/App.xcarchive \
             -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER=com.wasmii.app \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} archive | tail -40
       - name: الرفع على App Store Connect
         run: |
+          set -o pipefail
           cat > $RUNNER_TEMP/ExportOptions.plist <<PL
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
