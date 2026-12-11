@@ -21,14 +21,14 @@ a{color:inherit}
 .menu a.on{background:none;color:var(--terra)}.menu a.on::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--honey);margin-inline-end:10px;vertical-align:middle}
 .menu .wx{display:block;text-align:center;margin-top:16px;border:2px solid var(--terra);border-radius:999px;font-size:16px;padding:11px}}
 h1,h2,h3{font-family:'Tajawal',sans-serif;font-weight:700;line-height:1.35}
-.kufi{font-family:'Reem Kufi',sans-serif;font-weight:700}
+.kufi{font-family:'Tajawal',sans-serif;font-weight:800}
 .sec{margin:34px 0}
 .sec>h2{font-size:24px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .btn{display:inline-block;background:var(--honey);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:8px 18px;font-size:15px}
 .now{background:var(--brown);color:var(--sand);border-radius:20px;padding:22px}
 .now small{color:var(--honey);font-weight:700;font-size:14px}
-.now h2{font-family:'Reem Kufi',sans-serif;font-size:40px;margin:2px 0}
+.now h2{font-family:'Tajawal',sans-serif;font-weight:800;font-size:38px;margin:2px 0}
 .now .dates{opacity:.85;font-size:15px}
 .bar{height:8px;background:rgba(250,243,230,.18);border-radius:8px;margin:14px 0 8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--honey);border-radius:8px}

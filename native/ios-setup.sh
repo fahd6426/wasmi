@@ -23,4 +23,11 @@ $B -c "Delete :ITSAppUsesNonExemptEncryption" "$PL" 2>/dev/null || true
 $B -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PL"
 # آيفون بس (بدون آيباد)
 sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+# سحب من طرف الشاشة للرجوع للصفحة اللي قبل
+python3 - <<'PY'
+p='ios/App/App/AppDelegate.swift';t=open(p).read()
+if 'allowsBackForwardNavigationGestures' not in t:
+    t=t.replace('return true','DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { (self.window?.rootViewController as? CAPBridgeViewController)?.webView?.allowsBackForwardNavigationGestures = true }\n        return true',1)
+    open(p,'w').write(t)
+PY
 echo "Info.plist جاهز"

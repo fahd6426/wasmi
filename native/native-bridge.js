@@ -5,8 +5,19 @@
   document.documentElement.classList.add('in-app');
   var st = document.createElement('style');
   st.textContent = '.in-app .leaflet-container{background:#cdb68b}.in-app .nav{padding-top:env(safe-area-inset-top)}.in-app .gtop{height:calc(54px + env(safe-area-inset-top))!important}.in-app #nvPwa,.in-app .nvpwa{display:none!important}'; // بدون نت: خلفية رملية بدل الأبيض
+  st.textContent += '.in-app .wback{border:0;background:none;color:var(--brown,#5a3a1e);font:800 30px/1 Tajawal,sans-serif;padding:4px 10px 8px;margin-inline-end:-6px}';
   document.head.appendChild(st);
   var P = C.Plugins || {};
+  function backBtn() {
+    var p = location.pathname;
+    if (p === '/' || /index\.html$/.test(p)) return;
+    var w = document.querySelector('.nav .wrap');
+    if (!w || w.querySelector('.wback')) return;
+    var b = document.createElement('button'); b.className = 'wback'; b.setAttribute('aria-label', 'رجوع'); b.textContent = '‹';
+    b.onclick = function () { if (history.length > 1) history.back(); else location.href = '/'; };
+    w.insertBefore(b, w.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', backBtn); else backBtn();
 
   /* ١) البيانات: لو فيه نت نجيب أحدث نسخة من الموقع، وإلا نستخدم النسخة اللي داخل التطبيق */
   var of = window.fetch.bind(window);
@@ -21,9 +32,9 @@
   var geo = navigator.geolocation, BG = P.BackgroundGeolocation, G = P.Geolocation;
   function errOf(e) { var m = (e && e.message) || ''; return { code: (e && e.code === 'NOT_AUTHORIZED') || /denied|permission|authori/i.test(m) ? 1 : 2, message: m }; }
   if (geo && BG) {
-    var ws = {}, n = 0;
-    geo.watchPosition = function (ok, err) {
-      var id = ++n;
+    var ws = {}, n = 0, args = {}, paused = {};
+    function keep() { try { return !!(window.__wasmiiKeepGPS && window.__wasmiiKeepGPS()); } catch (e) { return false; } }
+    function add(id, ok, err) {
       BG.addWatcher({
         backgroundTitle: 'قارمن وسمي شغال',
         backgroundMessage: 'يسجّل جرتك ويوجّهك وأنت بالبر',
@@ -33,11 +44,25 @@
         if (!l) return;
         ok({ coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, altitude: l.altitude, altitudeAccuracy: l.altitudeAccuracy, heading: l.bearing, speed: l.speed }, timestamp: l.time || Date.now() });
       }).then(function (wid) { if (ws[id] === 'x') BG.removeWatcher({ id: wid }); else ws[id] = wid; });
+    }
+    geo.watchPosition = function (ok, err) {
+      var id = ++n; args[id] = [ok, err];
+      add(id, ok, err);
       // أول قراءة على طول حتى لو الواحد واقف ما تحرك
       if (G) G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 }).then(function (p) { if (ws[id] !== 'x') ok({ coords: p.coords, timestamp: p.timestamp }); }).catch(function () {});
       return id;
     };
-    geo.clearWatch = function (id) { if (ws[id] && ws[id] !== 'x') BG.removeWatcher({ id: ws[id] }); ws[id] = 'x'; };
+    geo.clearWatch = function (id) { if (ws[id] && ws[id] !== 'x') BG.removeWatcher({ id: ws[id] }); ws[id] = 'x'; delete args[id]; delete paused[id]; };
+    // لما يطلع من التطبيق: نوقف الموقع (يختفي سهم الموقع) إلا إذا فيه تسجيل جرة أو توجيه شغال
+    var AP = P.App;
+    if (AP) AP.addListener('appStateChange', function (s) {
+      if (!s.isActive) {
+        if (keep()) return;
+        Object.keys(args).forEach(function (id) { if (ws[id] && ws[id] !== 'x') { BG.removeWatcher({ id: ws[id] }); delete ws[id]; paused[id] = 1; } });
+      } else {
+        Object.keys(paused).forEach(function (id) { delete paused[id]; if (args[id]) add(+id, args[id][0], args[id][1]); });
+      }
+    });
   }
   if (geo && G) {
     geo.getCurrentPosition = function (ok, err, opt) {
