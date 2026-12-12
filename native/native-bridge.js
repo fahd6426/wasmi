@@ -6,6 +6,12 @@
   var st = document.createElement('style');
   st.textContent = '.in-app .leaflet-container{background:#cdb68b}.in-app .nav{padding-top:env(safe-area-inset-top)}.in-app .gtop{height:calc(54px + env(safe-area-inset-top))!important}.in-app #nvPwa,.in-app .nvpwa{display:none!important}'; // بدون نت: خلفية رملية بدل الأبيض
   st.textContent += '.in-app .wback{border:0;background:none;color:var(--brown,#5a3a1e);font:800 30px/1 Tajawal,sans-serif;padding:4px 10px 8px;margin-inline-end:-6px}';
+  // التطبيق: الصفحة نفسها ما تتكبّر (الخريطة بس تتكبّر)
+  st.textContent += 'html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}.leaflet-container{touch-action:none}';
+  var vp = document.querySelector('meta[name=viewport]');
+  if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  ['gesturestart', 'gesturechange'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!(e.target.closest && e.target.closest('.leaflet-container'))) e.preventDefault(); }, { passive: false }); });
   document.head.appendChild(st);
   var P = C.Plugins || {};
   function backBtn() {

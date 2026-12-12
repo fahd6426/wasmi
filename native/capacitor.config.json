@@ -12,11 +12,13 @@
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#1a0d06",
-    "limitsNavigationsToAppBoundDomains": false
+    "limitsNavigationsToAppBoundDomains": false,
+    "zoomEnabled": false
   },
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#C98F3E"
     }
-  }
+  },
+  "zoomEnabled": false
 }
