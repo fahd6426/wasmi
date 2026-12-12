@@ -316,7 +316,7 @@ NV.mode=(function(){try{return localStorage.getItem('w_mode')}catch(e){return nu
 function nvModeUI(){var b=document.getElementById('nvMode');if(b)b.textContent=NV.mode==='city'?'🏙️':'🏜️'}
 function nvSetMode(m){NV.mode=m;try{localStorage.setItem('w_mode',m)}catch(e){}document.getElementById('nvAsk').classList.remove('on');nvModeUI();if(NV.map)nvLayer(m==='city'?'st':'sat');NV._rtT=0;if(NV.tgt)nvRoute()}
 function nvModeT(){nvSetMode(NV.mode==='city'?'desert':'city');window.nvToast&&nvToast(NV.mode==='city'?'وضع المدينة: شوارع ومحلات وطرق مسفلتة':'وضع البر: قمر صناعي وطرق ترابية')}
-setTimeout(function(){nvModeUI();if(!NV.mode)document.getElementById('nvAsk').classList.add('on');else if(NV.mode==='city'&&NV.map)nvLayer('st')},1200);
+setTimeout(function(){nvModeUI();if(/[#&](to|trk)=/.test(location.hash))return;document.getElementById('nvAsk').classList.add('on')},1200);
 
 /* ✕ خروج: يوقف الموقع والتسجيل والتوجيه ويرجع للرئيسية */
 function nvExit(){try{if(NV.w!==null)navigator.geolocation.clearWatch(NV.w)}catch(e){}NV.w=null;NV.rec=false;NV.tgt=null;setTimeout(function(){location.href='/'},150);return false}
