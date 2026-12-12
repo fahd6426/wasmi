@@ -116,13 +116,14 @@ body{background:var(--dark);color:var(--sand);font-family:'Tajawal',system-ui,sa
   .nvask>div{background:#1a130d;border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:380px}.nvask h3{margin:0 0 4px;font:800 20px Tajawal,sans-serif}.nvask p{margin:0 0 14px;color:var(--mut);font-size:13px}
   .nvask button{display:block;width:100%;text-align:right;margin-top:10px;border:1px solid var(--line);background:#241a12;color:var(--sand);border-radius:14px;padding:12px 14px;font:800 17px Tajawal,sans-serif}.nvask button small{display:block;font:500 12.5px Tajawal,sans-serif;color:var(--mut);margin-top:3px}
   .nvsr .msg{font-weight:800}
+  .nvpoi span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;display:flex;align-items:center;gap:3px;font:800 11.5px Tajawal,sans-serif;color:#1b1b1b;background:rgba(255,255,255,.92);border-radius:10px;padding:2px 7px 2px 5px;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}.nvpoi i{font-style:normal;font-size:12px}
   .nvdot{width:16px;height:16px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,140,255,.25)}
   
 @media(min-width:900px){.nvw{flex-direction:row}.nvsh{max-height:none!important;height:auto!important;margin-top:0!important;border-radius:0!important;box-shadow:none!important;width:380px;border-top:0;border-right:1px solid var(--line)}.nvgrab{display:none!important}#nvMap{order:2}.nvbar{right:396px}.nvlay{right:396px}.nvturn{right:396px}.nvsr{right:396px}.nvrc{left:calc((100% - 380px)/2)}}
 </style>
 </head>
 <body class="gpage">
-<header class="gtop"><a class="logo" href="/">وسمي</a><h1>قارمن وسمي 🧭</h1><a class="sm" href="/">الرئيسية ‹</a></header>
+<header class="gtop"><a class="logo" href="/">وسمي</a><h1>قارمن وسمي 🧭</h1><a class="sm" href="/" onclick="return nvExit()">خروج ✕</a></header>
 <div class="nvw">
     <div id="nvMap"></div>
     <div class="nvbar"><div><small>السرعة</small><b><span id="nvSp">–</span><i>كم/س</i></b></div><div><small>الاتجاه</small><b id="nvHd">–</b></div><div><small>الارتفاع</small><b><span id="nvAl">–</span><i>م</i></b></div><div><small>المسافة</small><b><span id="nvDs">٠</span><i>كم</i></b></div></div>
@@ -175,7 +176,7 @@ function nvInit(){var m=L.map('nvMap',{zoomControl:false,attributionControl:true
  NV.lay.topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:17,subdomains:'abc',attribution:'© OpenStreetMap · OpenTopoMap'});
  NV.lay.sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'© Esri · أسماء: GeoNames'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:10}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{minZoom:13,maxZoom:19})]);
  NV.lay.st=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});  NV.lay.osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
- NV.lay.sat.addTo(m);m.on('click',function(e){if(NV.ms){nvMsAdd([e.latlng.lat,e.latlng.lng]);return}nvPick(e.latlng)});m.on('moveend',function(){clearTimeout(NV._ltT);NV._ltT=setTimeout(nvLabels,300)});m.on('dragstart',function(){NV.follow=false;clearTimeout(NV._ovT);setTimeout(nvRcUI,0);var sh=document.getElementById('nvSh');if(NV.sheetTo&&sh&&sh.offsetHeight>sh.parentNode.clientHeight*.6)NV.sheetTo(1)});NV.grp=L.layerGroup().addTo(m);nvSheetInit();NV.trk=L.polyline(NV.pts,{color:'#e9a640',weight:4}).addTo(m);nvDrawShared();nvMark(NV.mk);nvVoUI();nvPwa();try{if(localStorage.getItem('w_rot')==='1')setTimeout(nvRotT,200)}catch(e){}m.on('rotate',function(){if(!NV._prog&&NV.rotH){NV.rotH=false;try{localStorage.setItem('w_rot','0')}catch(e){}}nvCmpUI();nvRot()});if(NV.toPt)setTimeout(function(){nvTarget(NV.toPt[0],NV.toPt[1],NV.toName||'الموقع المرسل لك','other')},300);if(NV.sh){var _w=document.getElementById('nvSh');_w&&_w.parentNode.classList.add('nvfol');NV.trk.setLatLngs([])}
+ NV.lay.sat.addTo(m);m.on('click',function(e){if(NV.ms){nvMsAdd([e.latlng.lat,e.latlng.lng]);return}nvPick(e.latlng)});m.on('moveend',function(){clearTimeout(NV._ltT);NV._ltT=setTimeout(function(){nvLabels();nvPois()},400)});m.on('dragstart',function(){NV.follow=false;clearTimeout(NV._ovT);setTimeout(nvRcUI,0);var sh=document.getElementById('nvSh');if(NV.sheetTo&&sh&&sh.offsetHeight>sh.parentNode.clientHeight*.6)NV.sheetTo(1)});NV.grp=L.layerGroup().addTo(m);nvSheetInit();NV.trk=L.polyline(NV.pts,{color:'#e9a640',weight:4}).addTo(m);nvDrawShared();nvMark(NV.mk);nvVoUI();nvPwa();try{if(localStorage.getItem('w_rot')==='1')setTimeout(nvRotT,200)}catch(e){}m.on('rotate',function(){if(!NV._prog&&NV.rotH){NV.rotH=false;try{localStorage.setItem('w_rot','0')}catch(e){}}nvCmpUI();nvRot()});if(NV.toPt)setTimeout(function(){nvTarget(NV.toPt[0],NV.toPt[1],NV.toName||'الموقع المرسل لك','other')},300);if(NV.sh){var _w=document.getElementById('nvSh');_w&&_w.parentNode.classList.add('nvfol');NV.trk.setLatLngs([])}
  L.control.zoom({position:'bottomleft'}).addTo(m);nvChips();setTimeout(function(){m.invalidateSize()},350)}
 function nvLayer(k){if(!NV.map)return;NV.map.getContainer().classList.toggle('nvlt',k!=='sat');NV.map.removeLayer(NV.lay[NV.cur]);NV.lay[k].addTo(NV.map);NV.cur=k;document.querySelectorAll('.nvlay button').forEach(function(b){b.classList.toggle('on',b.dataset.l===k)})}
 function nvBig(){NV.big=!NV.big;document.getElementById('nvSh').classList.toggle('big',NV.big);document.getElementById('nvTg').textContent=NV.big?'صغّر القائمة':'كبّر القائمة';setTimeout(function(){NV.map&&NV.map.invalidateSize()},200)}
@@ -316,6 +317,21 @@ function nvModeUI(){var b=document.getElementById('nvMode');if(b)b.textContent=N
 function nvSetMode(m){NV.mode=m;try{localStorage.setItem('w_mode',m)}catch(e){}document.getElementById('nvAsk').classList.remove('on');nvModeUI();if(NV.map)nvLayer(m==='city'?'st':'sat');NV._rtT=0;if(NV.tgt)nvRoute()}
 function nvModeT(){nvSetMode(NV.mode==='city'?'desert':'city');window.nvToast&&nvToast(NV.mode==='city'?'وضع المدينة: شوارع ومحلات وطرق مسفلتة':'وضع البر: قمر صناعي وطرق ترابية')}
 setTimeout(function(){nvModeUI();if(!NV.mode)document.getElementById('nvAsk').classList.add('on');else if(NV.mode==='city'&&NV.map)nvLayer('st')},1200);
+
+/* ✕ خروج: يوقف الموقع والتسجيل والتوجيه ويرجع للرئيسية */
+function nvExit(){try{if(NV.w!==null)navigator.geolocation.clearWatch(NV.w)}catch(e){}NV.w=null;NV.rec=false;NV.tgt=null;setTimeout(function(){location.href='/'},150);return false}
+/* 🏪 أسماء المحلات والأماكن على الخريطة لما تقرّب (اضغط عليها: وديني) */
+var NVPOI={};
+function nvPois(){var m=NV.map;if(!m)return;if(!NV.poiL)NV.poiL=L.layerGroup().addTo(m);var z=m.getZoom();if(z<16){NV.poiL.clearLayers();NV._pb=null;return}
+ var vb=m.getBounds();if(NV._pb&&NV._pb.contains(vb))return;var b=vb.pad(0.4);NV._pb=b;var tk=NV._pt=(NV._pt||0)+1;
+ var bb=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(function(v){return v.toFixed(4)}).join(',');
+ var q='[out:json][timeout:15];(node["name"]["shop"]('+bb+');node["name"]["amenity"]('+bb+');node["name"]["tourism"]('+bb+');node["name"]["leisure"]('+bb+');node["name"]["office"]('+bb+');node["name"]["healthcare"]('+bb+'););out 300;';
+ (function tryN(i){if(i>=NV_OV.length)return;fetch(NV_OV[i],{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(tk!==NV._pt)return;NV.poiL.clearLayers();
+  (j.elements||[]).forEach(function(e){var g=e.tags||{},nm=g['name:ar']||g.name;if(!nm)return;var ic=NVPI[g.amenity]||NVPI[g.shop]||NVPI[g.tourism]||NVPI[g.leisure]||(g.shop?'🛍️':g.healthcare?'🏥':g.office?'🏢':'📍');
+   L.marker([e.lat,e.lon],{keyboard:false,icon:L.divIcon({className:'nvpoi',html:'<span><i>'+ic+'</i>'+esc(nm)+'</span>',iconSize:null})}).on('click',function(ev){L.DomEvent.stopPropagation(ev);nvPickN(e.lat,e.lon,ic+' '+nm,[g['addr:street'],g.opening_hours?'الدوام: '+g.opening_hours:''].filter(Boolean).join(' · ')||'مكان')}).addTo(NV.poiL)})})
+  .catch(function(){tryN(i+1)})})(0)}
+function nvPickN(la,lo,n,s){var c=document.getElementById('nvPk');if(NV._pkM)NV.map.removeLayer(NV._pkM);NV._pkM=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="nvpkp"></div>',iconSize:[22,22],iconAnchor:[11,22]})}).addTo(NV.map);
+ NV._pk={la:la,lo:lo,n:n.replace(/^\S+\s/,'')};document.getElementById('nvPkN').textContent=n;document.getElementById('nvPkS').textContent=s;c.classList.add('on')}
 function nvSrOpen(){var b=document.getElementById('nvSr');b.classList.add('on');var i=document.getElementById('nvSrI');i.focus();nvIx();if(i.value)nvSrQ()}
 function nvSrClose(){document.getElementById('nvSr').classList.remove('on');document.getElementById('nvSrI').blur()}
 function nvSrQ(){var q=document.getElementById('nvSrI').value.trim(),R=document.getElementById('nvSrR');if(!q){R.innerHTML='';return}
@@ -347,7 +363,7 @@ function nvSrWeb(q,me){clearTimeout(NV._srWt);if(q.length<2)return;NV._srWb=1;NV
 function nvSrOld(out,me,R,q){
  R.innerHTML=out.map(function(o,k){var x=o[2],c=NVC[x[3]]||NVC.other;return '<div class="r" onclick="nvSrPick('+k+')"><i style="background:'+c[1]+'">'+c[0]+'</i><div><b>'+esc(x[0])+'</b><small>'+c[2]+' · '+dname(gpsBrg(me,{la:x[1],lo:x[2]}))+'</small></div><em>'+nvFmt(o[1])+'</em></div>'}).join('')}
 function nvSrPick(k){nvSrClose();if(typeof k==='string'){var o=NV._srW[+k.slice(1)];nvTarget(o.la,o.lo,o.n,'other');return}if(k<0){var c=NV._srC;nvTarget(c[0],c[1],'الإحداثيات '+c[0]+', '+c[1],'other');return}var x=NV._srO[k][2];nvTarget(x[1],x[2],x[0],x[3])}
-function nvCenter(){NV.follow=true;clearTimeout(NV._ovT);if(NV.co&&NV.map){var ll=NV.snap||[NV.co.latitude,NV.co.longitude],nv=NV.tgt||NV.sh;NV.map.setView(ll,nv?17:Math.max(NV.map.getZoom(),13),{animate:false});if(nv)nvCam(ll,true)}nvRcUI()}
+function nvCenter(){if(!NV.co){if(NV.w!==null){try{navigator.geolocation.clearWatch(NV.w)}catch(e){}NV.w=null}nvWatch();document.getElementById('nvCnt').textContent='نحدد موقعك…';return}NV.follow=true;clearTimeout(NV._ovT);if(NV.co&&NV.map){var ll=NV.snap||[NV.co.latitude,NV.co.longitude],nv=NV.tgt||NV.sh;NV.map.setView(ll,nv?17:Math.max(NV.map.getZoom(),13),{animate:false});if(nv)nvCam(ll,true)}nvRcUI()}
 /* حركة ناعمة للسهم والكاميرا وقت التوجيه (نفس قوقل ماب) */
 function nvCam(ll,now){var m=NV.map;if(!m)return;var s=m.getSize(),p=m.latLngToContainerPoint(ll),dy=(NV.tgt||NV.sh)?s.y*0.2:0,des=L.point(s.x/2,s.y/2+dy),tg=m.containerPointToLatLng(L.point(s.x/2,s.y/2).add(p.subtract(des)));
  m.panTo(tg,now?{animate:false}:{animate:true,duration:0.85,easeLinearity:1,noMoveStart:true})}

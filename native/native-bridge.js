@@ -31,38 +31,47 @@
   /* ٢) الموقع: دقيق، ويكمّل يسجّل الجرة والشاشة مقفلة */
   var geo = navigator.geolocation, BG = P.BackgroundGeolocation, G = P.Geolocation;
   function errOf(e) { var m = (e && e.message) || ''; return { code: (e && e.code === 'NOT_AUTHORIZED') || /denied|permission|authori/i.test(m) ? 1 : 2, message: m }; }
-  if (geo && BG) {
-    var ws = {}, n = 0, args = {}, paused = {};
+  if (geo && (BG || G)) {
+    var W = {}, n = 0;
     function keep() { try { return !!(window.__wasmiiKeepGPS && window.__wasmiiKeepGPS()); } catch (e) { return false; } }
-    function add(id, ok, err) {
-      BG.addWatcher({
-        backgroundTitle: 'قارمن وسمي شغال',
-        backgroundMessage: 'يسجّل جرتك ويوجّهك وأنت بالبر',
-        requestPermissions: true, stale: false, distanceFilter: 3
-      }, function (l, e) {
-        if (e) { if (err) err(errOf(e)); return; }
-        if (!l) return;
-        ok({ coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, altitude: l.altitude, altitudeAccuracy: l.altitudeAccuracy, heading: l.bearing, speed: l.speed }, timestamp: l.time || Date.now() });
-      }).then(function (wid) { if (ws[id] === 'x') BG.removeWatcher({ id: wid }); else ws[id] = wid; });
+    // أي مراقب خلفية بقى معلّق من صفحة قبل: نشيله (هذا اللي يخلي سهم الموقع باقي)
+    function saveIds() { try { var a = []; Object.keys(W).forEach(function (k) { if (W[k].bg) a.push(W[k].bg); }); localStorage.setItem('w_bgw', JSON.stringify(a)); } catch (e) {} }
+    try { (JSON.parse(localStorage.getItem('w_bgw') || '[]')).forEach(function (id) { BG && BG.removeWatcher({ id: id }).catch(function () {}); }); localStorage.setItem('w_bgw', '[]'); } catch (e) {}
+    function pos(l) { return { coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, altitude: l.altitude, altitudeAccuracy: l.altitudeAccuracy, heading: l.bearing, speed: l.speed }, timestamp: l.time || Date.now() }; }
+    function stopW(w) {
+      if (w.bg) { var b = w.bg; w.bg = null; BG.removeWatcher({ id: b }).catch(function () {}); }
+      if (w.fg) { var f = w.fg; w.fg = null; G.clearWatch({ id: f }).catch(function () {}); }
+      w.mode = null; saveIds();
     }
+    function startW(w, mode) {
+      if (w.mode === mode || w.dead) return; stopW(w); w.mode = mode;
+      if (mode === 'bg' && BG) {
+        BG.addWatcher({ backgroundTitle: 'قارمن وسمي شغال', backgroundMessage: 'يسجّل جرتك ويوجّهك وأنت بالبر', requestPermissions: true, stale: false, distanceFilter: 3 },
+          function (l, e) { if (w.mode !== 'bg') return; if (e) { if (w.err) w.err(errOf(e)); return; } if (l) w.ok(pos(l)); })
+          .then(function (id) { if (w.mode === 'bg') { w.bg = id; saveIds(); } else BG.removeWatcher({ id: id }).catch(function () {}); });
+      } else if (G) {
+        G.watchPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }, function (p, e) {
+          if (w.mode !== 'fg') return; if (e) { if (w.err) w.err(errOf(e)); return; } if (p) w.ok({ coords: p.coords, timestamp: p.timestamp });
+        }).then(function (id) { if (w.mode === 'fg') w.fg = id; else G.clearWatch({ id: id }).catch(function () {}); });
+      }
+    }
+    function want() { return keep() && BG ? 'bg' : 'fg'; }
     geo.watchPosition = function (ok, err) {
-      var id = ++n; args[id] = [ok, err];
-      add(id, ok, err);
-      // أول قراءة على طول حتى لو الواحد واقف ما تحرك
-      if (G) G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 }).then(function (p) { if (ws[id] !== 'x') ok({ coords: p.coords, timestamp: p.timestamp }); }).catch(function () {});
+      var id = ++n, w = W[id] = { ok: ok, err: err };
+      startW(w, want());
+      if (G) G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 }).then(function (p) { if (!w.dead) ok({ coords: p.coords, timestamp: p.timestamp }); }).catch(function () {});
       return id;
     };
-    geo.clearWatch = function (id) { if (ws[id] && ws[id] !== 'x') BG.removeWatcher({ id: ws[id] }); ws[id] = 'x'; delete args[id]; delete paused[id]; };
-    // لما يطلع من التطبيق: نوقف الموقع (يختفي سهم الموقع) إلا إذا فيه تسجيل جرة أو توجيه شغال
-    var AP = P.App;
-    if (AP) AP.addListener('appStateChange', function (s) {
-      if (!s.isActive) {
-        if (keep()) return;
-        Object.keys(args).forEach(function (id) { if (ws[id] && ws[id] !== 'x') { BG.removeWatcher({ id: ws[id] }); delete ws[id]; paused[id] = 1; } });
-      } else {
-        Object.keys(paused).forEach(function (id) { delete paused[id]; if (args[id]) add(+id, args[id][0], args[id][1]); });
-      }
-    });
+    geo.clearWatch = function (id) { var w = W[id]; if (!w) return; w.dead = 1; stopW(w); delete W[id]; saveIds(); };
+    // كل ثانيتين: لو بدأ تسجيل أو توجيه نحوّل للخلفية، ولو وقف نرجع للعادي
+    setInterval(function () { var m = want(); Object.keys(W).forEach(function (k) { if (W[k].mode && W[k].mode !== m && !document.hidden) startW(W[k], m); }); }, 2000);
+    var AP = P.App, paused = false;
+    function pauseAll() { if (keep()) return; paused = true; Object.keys(W).forEach(function (k) { stopW(W[k]); }); }
+    function resumeAll() { if (!paused) return; paused = false; Object.keys(W).forEach(function (k) { startW(W[k], want()); }); }
+    if (AP) AP.addListener('appStateChange', function (s) { if (s.isActive) resumeAll(); else pauseAll(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pauseAll(); else resumeAll(); });
+    // طلعت من الصفحة: نوقف كل شي
+    window.addEventListener('pagehide', function () { Object.keys(W).forEach(function (k) { W[k].dead = 1; stopW(W[k]); }); });
   }
   if (geo && G) {
     geo.getCurrentPosition = function (ok, err, opt) {
