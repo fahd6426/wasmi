@@ -30,4 +30,5 @@ if 'allowsBackForwardNavigationGestures' not in t:
     t=t.replace('return true','DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { (self.window?.rootViewController as? CAPBridgeViewController)?.webView?.allowsBackForwardNavigationGestures = true }\n        return true',1)
     open(p,'w').write(t)
 PY
+python3 patch-bg.py
 echo "Info.plist جاهز"

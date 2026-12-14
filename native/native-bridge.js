@@ -42,6 +42,8 @@
     function keep() { try { return !!(window.__wasmiiKeepGPS && window.__wasmiiKeepGPS()); } catch (e) { return false; } }
     // أي مراقب خلفية بقى معلّق من صفحة قبل: نشيله (هذا اللي يخلي سهم الموقع باقي)
     function saveIds() { try { var a = []; Object.keys(W).forEach(function (k) { if (W[k].bg) a.push(W[k].bg); }); localStorage.setItem('w_bgw', JSON.stringify(a)); } catch (e) {} }
+    function killAll() { if (BG && BG.removeAllWatchers) BG.removeAllWatchers().catch(function () {}); }
+    killAll();
     try { (JSON.parse(localStorage.getItem('w_bgw') || '[]')).forEach(function (id) { BG && BG.removeWatcher({ id: id }).catch(function () {}); }); localStorage.setItem('w_bgw', '[]'); } catch (e) {}
     function pos(l) { return { coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, altitude: l.altitude, altitudeAccuracy: l.altitudeAccuracy, heading: l.bearing, speed: l.speed }, timestamp: l.time || Date.now() }; }
     function stopW(w) {
@@ -72,12 +74,12 @@
     // كل ثانيتين: لو بدأ تسجيل أو توجيه نحوّل للخلفية، ولو وقف نرجع للعادي
     setInterval(function () { var m = want(); Object.keys(W).forEach(function (k) { if (W[k].mode && W[k].mode !== m && !document.hidden) startW(W[k], m); }); }, 2000);
     var AP = P.App, paused = false;
-    function pauseAll() { if (keep()) return; paused = true; Object.keys(W).forEach(function (k) { stopW(W[k]); }); }
+    function pauseAll() { if (keep()) return; paused = true; Object.keys(W).forEach(function (k) { stopW(W[k]); }); killAll(); }
     function resumeAll() { if (!paused) return; paused = false; Object.keys(W).forEach(function (k) { startW(W[k], want()); }); }
     if (AP) AP.addListener('appStateChange', function (s) { if (s.isActive) resumeAll(); else pauseAll(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) pauseAll(); else resumeAll(); });
     // طلعت من الصفحة: نوقف كل شي
-    window.addEventListener('pagehide', function () { Object.keys(W).forEach(function (k) { W[k].dead = 1; stopW(W[k]); }); });
+    window.addEventListener('pagehide', function () { Object.keys(W).forEach(function (k) { W[k].dead = 1; stopW(W[k]); }); killAll(); });
   }
   if (geo && G) {
     geo.getCurrentPosition = function (ok, err, opt) {
