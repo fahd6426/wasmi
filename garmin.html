@@ -466,12 +466,13 @@ function nvCat(t){if(t.natural==='peak'||t.natural==='hill'||t.natural==='ridge'
 /* أسماء البر (GeoNames): جبال وشعبان وقيعان وآبار وقرى، مقسّمة بمربعات درجة */
 NVC.qa=NVC.qa||['🟫','#9b7b4f','قاع / روضة / سبخة'];var NVP={};
 function nvCell(k){if(!NVP[k])NVP[k]=fetch('/data/names/'+k+'.json').then(function(r){return r.ok?r.json():[]}).catch(function(){return []});return NVP[k]}
-function nvCells(s,w,n,e){var ks=[];for(var a=Math.floor(s);a<=Math.floor(n);a++)for(var o=Math.floor(w);o<=Math.floor(e);o++)ks.push(a+'_'+o);return Promise.all(ks.slice(0,9).map(nvCell)).then(function(r){return [].concat.apply([],r)})}
+function nvCells(s,w,n,e){var ks=[];for(var a=Math.floor(s);a<=Math.floor(n);a++)for(var o=Math.floor(w);o<=Math.floor(e);o++)ks.push(a+'_'+o);var cy=(s+n)/2,cx=(w+e)/2;ks.sort(function(p,q){var a=p.split('_'),b=q.split('_');return (Math.abs(+a[0]+.5-cy)+Math.abs(+a[1]+.5-cx))-(Math.abs(+b[0]+.5-cy)+Math.abs(+b[1]+.5-cx))});return Promise.all(ks.slice(0,12).map(nvCell)).then(function(r){return [].concat.apply([],r)})}
 function nvLabels(){if(!NV.map)return;var m=NV.map,z=m.getZoom();if(!NV.lbl)NV.lbl=L.layerGroup().addTo(m);
- if(z<11){NV.lbl.clearLayers();NV._lb=null;return}var vb=m.getBounds();if(NV._lb&&NV._lz===z&&NV._lcat===NV.cat&&NV._lb.contains(vb))return;var b=vb.pad(0.6),tk=NV._lt=(NV._lt||0)+1;NV._lb=b;NV._lz=z;NV._lcat=NV.cat;
+ if(z<8){NV.lbl.clearLayers();NV._lb=null;return}var vb=m.getBounds();if(NV._lb&&NV._lz===z&&NV._lcat===NV.cat&&NV._lb.contains(vb))return;var b=vb.pad(z<11?0.1:0.6),tk=NV._lt=(NV._lt||0)+1;NV._lb=b;NV._lz=z;NV._lcat=NV.cat;
  nvCells(b.getSouth(),b.getWest(),b.getNorth(),b.getEast()).then(function(all){if(tk!==NV._lt)return;var c=m.getCenter(),cap=(NV.tgt||NV.sh)?140:(z>=14?400:z>=13?300:z>=12?220:150);
   var arr=all.filter(function(x){return b.contains([x[0],x[1]])&&(NV.cat==='all'||NV.cat===x[3])});
   arr.sort(function(p,q){return (Math.abs(p[0]-c.lat)+Math.abs(p[1]-c.lng))-(Math.abs(q[0]-c.lat)+Math.abs(q[1]-c.lng))});
+  if(z<11){/* لما تبعد: نوزّع الأسماء بدون ما تتراكب */var gd={},o=[];arr.forEach(function(x){var pt=m.latLngToContainerPoint([x[0],x[1]]),k=Math.floor(pt.x/130)+":"+Math.floor(pt.y/42);if(!gd[k]){gd[k]=1;o.push(x)}});arr=o;cap=z>=10?160:z>=9?120:90}
   NV.lbl.clearLayers();arr.slice(0,cap).forEach(function(x){L.marker([x[0],x[1]],{keyboard:false,icon:L.divIcon({className:'nvnm',html:'<span class="c-'+x[3]+'">'+esc(x[2])+'</span>',iconSize:[0,0]})}).on('click',function(){nvTarget(x[0],x[1],x[2],x[3])}).addTo(NV.lbl)})})}
 function nvAround(pt){NV.q={la:pt.la,lo:pt.lo};var r=15000,a='(around:'+r+','+pt.la.toFixed(4)+','+pt.lo.toFixed(4)+')';
  var q='[out:json][timeout:25];(node'+a+'["natural"~"^(peak|hill|saddle|spring|dune)$"]["name"];way'+a+'["natural"~"^(ridge|valley|cliff|water|sand|dune)$"]["name"];way'+a+'["waterway"~"^(wadi|stream|river|canal|drain)$"]["name"];node'+a+'["man_made"="water_well"];node'+a+'["place"~"^(town|village|hamlet|isolated_dwelling|locality|farm)$"]["name"];);out tags geom(qt) 400;';
