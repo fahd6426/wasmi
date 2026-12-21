@@ -35,7 +35,7 @@
   };
 
   /* ٢) الموقع: دقيق، ويكمّل يسجّل الجرة والشاشة مقفلة */
-  var geo = navigator.geolocation, BG = P.BackgroundGeolocation, G = P.Geolocation;
+  var geo = navigator.geolocation, BG = null, G = P.Geolocation; // الموقع أثناء الاستخدام فقط (بدون خلفية)
   function errOf(e) { var m = (e && e.message) || ''; return { code: (e && e.code === 'NOT_AUTHORIZED') || /denied|permission|authori/i.test(m) ? 1 : 2, message: m }; }
   if (geo && (BG || G)) {
     var W = {}, n = 0;
