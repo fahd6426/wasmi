@@ -60,6 +60,18 @@ def tool(f):
         k,t,l=TOOL[f];h=head(h,['hero','tool',f[:-5]]);h=re.sub(r'<header class="gtop">.*?</header>\n?','',h,flags=re.S)
         h=re.sub(r'<body([^>]*)>',lambda m:m[0]+'\n'+bk('/')+'\n'+hero(k,t,l),h,count=1)
     open(R+f,'w',encoding='utf-8').write(h);return 1
+MENU=[('/','الرئيسية'),('/camera.html','كاشف الفقع'),('/seasons.html','تقويم المواسم'),('/garmin.html','قارمن وسمي'),('/green.html','وسمت أرضك؟'),('/places.html','أماكن البر'),('/rules.html','أنظمة البر'),('/birds.html','الطيور المهاجرة'),('/kashta.html','نسّق كشتتكم'),('/store.html','مستلزمات البر')]
+def menu(f):
+    # زر الأقسام: على كل الصفحات ما عدا القارمن
+    h=open(R+f,encoding='utf-8').read()
+    if 'id="mn"' in h:return 0
+    me='/' if f=='index.html' else '/'+f
+    a=''.join(f'<a href="{u}"'+(' aria-current="page"' if u==me else '')+f'>{t}</a>' for u,t in MENU)
+    n=f'<details id="mn"><summary><i></i><span class="op">الأقسام</span><span class="cl">إغلاق ✕</span></summary><nav aria-label="الأقسام"><div><div class="g">{a}</div><div class="sm"><a href="/about.html">من نحن</a><a href="/about.html#contact">تواصل معنا</a><a href="/privacy.html">سياسة الخصوصية</a></div></div></nav></details>'
+    h=h.replace('</head>',link('menu')+f'<script defer src="/assets/v2/menu.js?v={V}"></script>\n</head>',1)
+    h=re.sub(r'<body[^>]*>',lambda m:m[0]+'\n'+n,h,count=1)
+    open(R+f,'w',encoding='utf-8').write(h);return 1
 if __name__=='__main__':
     L=list(KIND)+sorted(os.path.relpath(x,R) for d in('birds','places','seasons') for x in glob.glob(R+d+'/*.html'))
     print('صفحات:',sum(map(inner,L)),'من',len(L),'| أدوات:',sum(map(tool,('garmin.html','green.html','kashta.html'))))
+    print('زر الأقسام:',sum(map(menu,L+['index.html','green.html','kashta.html'])))
