@@ -51,7 +51,7 @@ jobs:
           npm install --no-audit --no-fund
           node build-www.js
           npx cap add ios --packagemanager CocoaPods
-          npx @capacitor/assets generate --ios --iconBackgroundColor '#53341f' --splashBackgroundColor '#1a0d06' || echo "assets skipped"
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#53341f' --splashBackgroundColor '#53341f' --splashBackgroundColorDark '#53341f' || echo "assets skipped"
           ./ios-setup.sh
           npx cap sync ios
       - name: أرشفة وتوقيع

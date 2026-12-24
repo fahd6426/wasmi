@@ -3,6 +3,21 @@
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   document.documentElement.classList.add('in-app');
+  /* ٠) الدخولية: أول ما ينفتح التطبيق تطلع علامة وسمي «دليلك للبر ومواسمه» (نفس شاشة البداية) وتختفي بحركة */
+  (function () {
+    var seen = false; try { seen = sessionStorage.getItem('w_intro') === '1'; sessionStorage.setItem('w_intro', '1'); } catch (e) {}
+    if (seen || window.__TOUR) return;
+    var s = document.createElement('style');
+    s.textContent = '#wIntro{position:fixed;inset:0;z-index:2147483647;background:#53341f;transition:opacity .45s ease;pointer-events:none}'
+      + '#wIntro img{position:absolute;left:50%;top:38.73vh;width:35.87vh;transform:translateX(-50%);transition:transform .55s cubic-bezier(.3,.7,.2,1)}'
+      + '#wIntro p{position:absolute;left:0;right:0;top:60.91vh;margin:0;transform:translateY(-50%);text-align:center;color:#e8d2b2;font:500 4.32vh/1 Tajawal,sans-serif;transition:opacity .3s}'
+      + '#wIntro.go{opacity:0}#wIntro.go img{transform:translateX(-50%) scale(1.18)}#wIntro.go p{opacity:0}';
+    var d = document.createElement('div'); d.id = 'wIntro';
+    d.innerHTML = '<img src="/assets/intro-logo.png" alt=""><p>دليلك للبر ومواسمه</p>';
+    var r = document.documentElement; r.appendChild(s); r.appendChild(d);
+    setTimeout(function () { d.classList.add('go'); }, 1100);
+    setTimeout(function () { d.remove(); s.remove(); }, 1700);
+  })();
   var st = document.createElement('style');
   st.textContent = '.in-app .leaflet-container{background:#cdb68b}.in-app .nav{padding-top:env(safe-area-inset-top)}.in-app .gtop{height:calc(54px + env(safe-area-inset-top))!important}.in-app #nvPwa,.in-app .nvpwa{display:none!important}'; // بدون نت: خلفية رملية بدل الأبيض
   st.textContent += '.in-app .wback{border:0;background:none;color:var(--brown,#5a3a1e);font:800 30px/1 Tajawal,sans-serif;padding:4px 10px 8px;margin-inline-end:-6px}';
@@ -102,6 +117,20 @@
           if (d <= now) d = new Date(now.getFullYear() + 1, s.m - 1, s.d, 9, 0, 0);
           list.push({ id: 100 + i, title: 'دخل ' + s.n + ' 🌿', body: (s.b || s.h || '').slice(0, 140), schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
         });
+        /* نجوم كل موسم (الطوالع): إشعار مساء اليوم اللي قبله «الليلة يدخل نجم ...» */
+        var ORD = ['أول', 'ثاني', 'ثالث', 'رابع'], DAY = 864e5;
+        S.forEach(function (s, i) {
+          var nx = S[(i + 1) % S.length], st = new Date(2001, s.m - 1, s.d), en = new Date(2001, nx.m - 1, nx.d);
+          if (en <= st) en = new Date(2002, nx.m - 1, nx.d);
+          var L = Math.round((en - st) / DAY), stars = (s.t || '').replace(/\(.*?\)/g, '').split('،').map(function (x) { return x.trim(); }).filter(Boolean);
+          stars.forEach(function (nm, k) {
+            if (!k) return;
+            var off = 13 * k, len = k === stars.length - 1 ? L - off : 13;
+            var d = new Date(now.getFullYear(), s.m - 1, s.d + off - 1, 20, 0, 0);
+            if (d <= now) d = new Date(now.getFullYear() + 1, s.m - 1, s.d + off - 1, 20, 0, 0);
+            list.push({ id: 300 + i * 10 + k, title: 'الليلة يدخل نجم ' + nm + ' ✨', body: (ORD[k] || '') + ' نجوم ' + s.n + '، ومدته ' + len + ' يوم.', schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
+          });
+        });
         [[2, 900], [5, 901]].forEach(function (w) {
           list.push({ id: w[1], title: 'نسبة الربيع تحدّثت 🌱', body: 'شيك على أرضك وقارنها بالأسبوع اللي فات', schedule: { on: { weekday: w[0], hour: 18, minute: 30 }, allowWhileIdle: true }, extra: { url: '/green.html' } });
         });
@@ -117,8 +146,8 @@
       var u = e && e.notification && e.notification.extra && e.notification.extra.url;
       if (u) location.href = u;
     });
-    var last = 0; try { last = +localStorage.getItem('w_ln') || 0; } catch (e) {}
-    if (Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 4000); try { localStorage.setItem('w_ln', Date.now()); } catch (e) {} }
+    var last = 0, LV = '2', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
+    if (lv !== LV || Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 4000); try { localStorage.setItem('w_ln', Date.now()); localStorage.setItem('w_lnv', LV); } catch (e) {} }
   }
 
   /* ٤) روابط wasmii:// تفتح الصفحة داخل التطبيق */
