@@ -73,7 +73,7 @@
     NV.rt = { sh: sh, len: 0, e0: 0 }; nvPrep(NV.rt); NV.rt.len = NV.rt.shT;
     NV.rtL.clearLayers(); NV.rt.linePass = L.polyline([], { color: '#8d8478', weight: 6, opacity: .85 }).addTo(NV.rtL);
     NV.rt.lineRemH = L.polyline(sh, { color: '#3a2414', weight: 10, opacity: .55 }).addTo(NV.rtL); NV.rt.lineRem = L.polyline(sh, { color: '#ffc93c', weight: 6 }).addTo(NV.rtL);
-    NV.tgLine.setStyle({ opacity: 0 }); NV.map.fitBounds(L.latLngBounds(sh.concat([[m.la, m.lo]])).pad(.2), { maxZoom: 16 }); nvTgtUpd();
+    NV.tgLine.setStyle({ opacity: 0 }); NV.map.fitBounds(L.latLngBounds(sh.concat([[m.la, m.lo]])).pad(.2), { maxZoom: 16 }); nvTgtUpd(); nvLw();
   }
 
   /* ===== طوارئ ===== */
