@@ -1,6 +1,6 @@
 /* وسمي: يخلي صفحة القارمن تفتح بدون نت (الخرائط نفسها محفوظة لحالها في map-gl.js) */
-var C = 'wsm-garmin-2';
-var PRE = ['/garmin.html', '/assets/js/map-gl.js?v=1', '/assets/js/compass.js?v=3', '/assets/js/bar-tools.js?v=4', '/assets/v2/tool.css?v=20261222', '/assets/ml/maplibre-gl.js', '/assets/ml/maplibre-gl.css', '/assets/ml/pmtiles.js', '/assets/ml/rtl.js'];
+var C = 'wsm-garmin-3';
+var PRE = ['/garmin.html', '/data/names-index.json', '/assets/js/map-gl.js?v=1', '/assets/js/compass.js?v=3', '/assets/js/bar-tools.js?v=4', '/assets/v2/tool.css?v=20261222', '/assets/ml/maplibre-gl.js', '/assets/ml/maplibre-gl.css', '/assets/ml/pmtiles.js', '/assets/ml/rtl.js'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(C).then(function (c) { return Promise.all(PRE.map(function (u) { return c.add(u).catch(function () {}); }).concat(fonts(c))); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf('wsm-garmin-') === 0 && x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
