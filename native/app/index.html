@@ -10,6 +10,6 @@
 (function(){var $=function(i){return document.getElementById(i)},IM={'المربعانية':'h_mw_p','الشبط':'h_fire_p','العقارب':'h_green_p','الحميمين':'h_green_p','الوسم':'h_rules_p'};
 function go(){var x=seasonNow(),c=S[x.cur],n=S[x.nx];$('hn').textContent=c.n;$('hd').textContent='اليوم '+AR(x.day)+' من '+AR(x.len);$('hl').textContent='باقي على '+n.n+' '+(x.left===1?'يوم':x.left===2?'يومين':AR(x.left)+' '+daysWord(x.left));$('hp').style.width=Math.round(x.day/x.len*100)+'%';var s='/assets/v2/'+(IM[c.n]||'h_places_p')+'.webp';if($('hi').getAttribute('src')!==s)$('hi').src=s}
 go();document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
-$('bl').onclick=function(){window.wNotif&&wNotif.ask()};})();
+$('bl').onclick=function(){location.href='/notif.html'};})();
 </script>
 </body></html>

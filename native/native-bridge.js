@@ -106,6 +106,7 @@
 
   /* ٣) الإشعارات: دخول مواسم البر + تذكير «نسبة الربيع تحدّثت» (الإثنين والخميس) */
   var LN = P.LocalNotifications;
+  function prefs() { var p = { m: 1, n: 1, r: 1 }; try { var s = JSON.parse(localStorage.getItem('w_np') || '{}'); ['m', 'n', 'r'].forEach(function (k) { if (k in s) p[k] = s[k] ? 1 : 0; }); } catch (e) {} return p; }
   function scheduleAll() {
     if (!LN) return;
     LN.requestPermissions().then(function (r) {
@@ -131,12 +132,18 @@
             list.push({ id: 300 + i * 10 + k, title: 'الليلة يدخل نجم ' + nm + ' ✨', body: (ORD[k] || '') + ' نجوم ' + s.n + '، ومدته ' + len + ' يوم.', schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
           });
         });
-        [[2, 900], [5, 901]].forEach(function (w) {
-          list.push({ id: w[1], title: 'نسبة الربيع تحدّثت 🌱', body: 'شيك على أرضك وقارنها بالأسبوع اللي فات', schedule: { on: { weekday: w[0], hour: 18, minute: 30 }, allowWhileIdle: true }, extra: { url: '/green.html' } });
-        });
+        /* نسبة الربيع: مرة بالأسبوع (الإثنين) وبموسم الربيع بس، من ديسمبر إلى أبريل */
+        for (var q = 0, wk = 0; q < 150 && wk < 12; q++) {
+          var g = new Date(now.getFullYear(), now.getMonth(), now.getDate() + q, 18, 30, 0), mo = g.getMonth();
+          if (g.getDay() !== 1 || g <= now || (mo > 3 && mo < 11)) continue;
+          list.push({ id: 900 + wk++, title: 'نسبة الربيع تحدّثت 🌱', body: 'شيك على أرضك وقارنها بالأسبوع اللي فات', schedule: { at: g, allowWhileIdle: true }, extra: { url: '/green.html' } });
+        }
+        /* اللي اختاره المستخدم بس */
+        var pf = prefs();
+        list = list.filter(function (x) { return x.id >= 900 ? pf.r : x.id >= 300 ? pf.n : pf.m; });
         return LN.getPending().then(function (p) {
           var old = (p.notifications || []).map(function (x) { return { id: x.id }; });
-          return (old.length ? LN.cancel({ notifications: old }) : Promise.resolve()).then(function () { return LN.schedule({ notifications: list }); });
+          return (old.length ? LN.cancel({ notifications: old }) : Promise.resolve()).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
         });
       });
     }).catch(function () {});
@@ -153,11 +160,12 @@
     setTimeout(function () { if (document.hidden) return; o.at = Date.now(); o.n = 0; try { localStorage.setItem('w_rv', JSON.stringify(o)); } catch (e) {} RV.requestReview().catch(function () {}); }, 9000);
   })();
   window.wNotif = {
+    prefs: prefs, set: function (k, v) { var p = prefs(); p[k] = v ? 1 : 0; try { localStorage.setItem('w_np', JSON.stringify(p)); } catch (e) {} clearTimeout(this._t); this._t = setTimeout(scheduleAll, 500); },
     state: function (cb) { if (!LN) return cb('none'); LN.checkPermissions().then(function (r) { cb(r.display); }).catch(function () { cb('none'); }); },
     ask: function (cb) {
       if (!LN) return;
       LN.checkPermissions().then(function (r) {
-        if (r.display === 'granted') { alert('الإشعارات شغالة. بنعلمك بدخول المواسم والنجوم.'); return cb && cb(); }
+        if (r.display === 'granted') return cb && cb();
         if (r.display === 'denied') { alert('الإشعارات موقفة. شغّلها من إعدادات الآيفون، ثم وسمي، ثم الإشعارات.'); return cb && cb(); }
         LN.requestPermissions().then(function (x) { if (x.display === 'granted') scheduleAll(); cb && cb(); });
       });
@@ -168,8 +176,8 @@
       var u = e && e.notification && e.notification.extra && e.notification.extra.url;
       if (u) location.href = u;
     });
-    var last = 0, LV = '2', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
-    if (lv !== LV || Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 4000); try { localStorage.setItem('w_ln', Date.now()); localStorage.setItem('w_lnv', LV); } catch (e) {} }
+    var last = 0, LV = '3', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
+    if (lv !== LV || Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 2300); try { localStorage.setItem('w_ln', Date.now()); localStorage.setItem('w_lnv', LV); } catch (e) {} }
   }
 
   /* ٤) روابط wasmii:// تفتح الصفحة داخل التطبيق */
