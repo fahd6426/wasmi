@@ -141,6 +141,17 @@
       });
     }).catch(function () {});
   }
+  /* التقييم: نافذة أبل الرسمية بعد ما يستخدم التطبيق فعلاً (٤ أيام مختلفة)، وما تتكرر إلا بعد ٤ شهور. أبل تقرر تظهر أو لا */
+  (function () {
+    var RV = P.InAppReview; if (!RV || window.__TOUR) return;
+    var o = {}; try { o = JSON.parse(localStorage.getItem('w_rv') || '{}'); } catch (e) {}
+    var d = new Date(), k = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    if (o.k !== k) { o.k = k; o.n = (o.n || 0) + 1; }
+    try { localStorage.setItem('w_rv', JSON.stringify(o)); } catch (e) { return; }
+    var pg = location.pathname === '/' || /index\.html$|seasons|green|places|birds|more/.test(location.pathname); // مو وقت السواقة
+    if (o.n < 4 || !pg || (o.at && Date.now() - o.at < 120 * 864e5)) return;
+    setTimeout(function () { if (document.hidden) return; o.at = Date.now(); o.n = 0; try { localStorage.setItem('w_rv', JSON.stringify(o)); } catch (e) {} RV.requestReview().catch(function () {}); }, 9000);
+  })();
   window.wNotif = {
     state: function (cb) { if (!LN) return cb('none'); LN.checkPermissions().then(function (r) { cb(r.display); }).catch(function () { cb('none'); }); },
     ask: function (cb) {
