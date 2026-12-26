@@ -17,7 +17,7 @@ let n = 0;
     if (fs.statSync(p).isDirectory()) inject(p);
     else if (f.endsWith('.html')) {
       let h = fs.readFileSync(p, 'utf8');
-      if (!h.includes('native-bridge.js')) { h = h.replace(/<head([^>]*)>/i, '<head$1><script src="/native-bridge.js"></script>'); h = h.replace(/(<meta name="viewport" content="[^"]*)(")/i, (m, a, q) => a.includes('viewport-fit') ? m : a + ', viewport-fit=cover' + q); fs.writeFileSync(p, h); n++; }
+      if (!h.includes('native-bridge.js')) { h = h.replace(/<head([^>]*)>/i, '<head$1><script src="/native-bridge.js"></script>'); h = h.replace(/(<meta name="viewport" content="[^"]*)(")/i, (m, a, q) => a.includes('viewport-fit') ? m : a + ', viewport-fit=cover' + q); h = h.replace(/https:\/\/fonts\.googleapis\.com\/css2\?([^"']+)/g, (m, q) => { const f = [...q.matchAll(/family=([^:&]+)/g)].map(x => x[1]); return f.every(x => x === 'Tajawal' || x === 'Reem+Kufi') ? '/assets/ml/fonts.css' : m; }); fs.writeFileSync(p, h); n++; }
     }
   }
 })(OUT);

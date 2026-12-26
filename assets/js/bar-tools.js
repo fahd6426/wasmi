@@ -119,9 +119,9 @@
   }
   function load(r) {
     var n = wOff.need(r[3]), ctl = {};
-    show('ننزّل: ' + r[1], '<div style="height:14px;border-radius:9px;background:rgba(250,243,230,.12);overflow:hidden"><i id="ofB" style="display:block;height:100%;width:0;background:#dca24e;transition:width .3s"></i></div><p id="ofT" style="margin:12px 0 0">٠٪ · خل الصفحة مفتوحة لين يخلص</p><button class="big g" id="ofX">وقّف</button>');
+    show('ننزّل: ' + r[1], '<div style="height:14px;border-radius:9px;background:rgba(250,243,230,.12);overflow:hidden"><i id="ofB" style="display:block;height:100%;width:0;background:#dca24e;transition:width .3s"></i></div><p id="ofT" style="margin:12px 0 0">٠٪ · خل ' + (window.Capacitor ? 'التطبيق مفتوح' : 'الصفحة مفتوحة') + ' لين يخلص</p><button class="big g" id="ofX">وقّف</button>');
     $('ofX').onclick = function () { ctl.stop = 1; off(); };
-    wOff.get(n, function (f) { if ($('ofB')) { $('ofB').style.width = Math.round(f * 100) + '%'; $('ofT').textContent = A(Math.round(f * 100)) + '٪ · خل الصفحة مفتوحة لين يخلص'; } }, ctl)
+    wOff.get(n, function (f) { if ($('ofB')) { $('ofB').style.width = Math.round(f * 100) + '%'; $('ofT').textContent = A(Math.round(f * 100)) + '٪ · خل ' + (window.Capacitor ? 'التطبيق مفتوح' : 'الصفحة مفتوحة') + ' لين يخلص'; } }, ctl)
       .then(function () { names(r[3]); if (!ctl.stop && $('ofB')) { show('تم ✓', '<p>' + r[1] + ' محفوظة على جوالك وتشتغل بدون نت.</p><button class="big" id="ofK">تمام</button>'); $('ofK').onclick = shut; } })
       .catch(function (e) { if (e === 'stop' || !$('ofB')) return; ctl.stop = 1; show('وقف التنزيل', '<p>انقطع النت أو ما فيه مساحة كافية. اللي نزل محفوظ، وتقدر تكمّل من نفس المكان.</p><button class="big" id="ofK">كمّل</button>'); $('ofK').onclick = function () { load(r); }; });
   }
@@ -131,7 +131,7 @@
   /* ===== المزيد ===== */
   function more() {
     var R = [['back', '↩️', 'رجّعني على جرتي', NV.pts.length > 1 ? 'نفس طريقك اللي جيت منه' : 'سجّل جرتك أول'], ['loc', '📍', 'شارك موقعي', 'رابط يوديهم لك'], ['trk', '🚙', 'شارك الجرة', 'أرسل طريقك للي وراك'], ['ms', '📏', 'قياس المسافة', 'بين نقطتين أو أكثر على الخريطة'], ['cp', '📋', 'انسخ الإحداثيات', NV.co ? NV.co.latitude.toFixed(5) + ', ' + NV.co.longitude.toFixed(5) : 'ننتظر موقعك'], ['rs', '🗑', 'امسح الجرة', 'تبدأ تسجيل من جديد']];
-    if (!window.Capacitor) R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
+    R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
     show('المزيد', R.map(function (r) { return '<button class="rw" data-a="' + r[0] + '"><span class="e">' + r[1] + '</span><span class="tt"><b' + (r[0] === 'cp' ? ' id="nvCl"' : '') + '>' + r[2] + '</b><small>' + r[3] + '</small></span></button>'; }).join(''));
     var F = { off: off, back: back, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
     each('.rw', function (b) { b.onclick = function () { F[b.dataset.a](); }; });
@@ -140,4 +140,19 @@
   if (window.NV && NV.map) draw();
   /* جاي من زر «الخريطة بدون نت» في الخريطة القديمة: افتحها له على طول */
   try { if (sessionStorage.getItem('w_off')) { sessionStorage.removeItem('w_off'); window.wNoAsk = 1; var n0 = 0, tm = setInterval(function () { var q = $('nvAsk'); if (++n0 > 240) return clearInterval(tm); if (window.wOff && window.NV && NV.map && NV.co && !(q && q.classList.contains('on'))) { clearInterval(tm); off(); } }, 500); } } catch (e) {}
+  /* التطبيق: أول ما يفتح القارمن نعرض عليه ينزّل خريطة السعودية */
+  if (window.Capacitor) { var n1 = 0, t1 = setInterval(function () {
+    if (++n1 > 120) return clearInterval(t1);
+    var q = $('nvAsk'); if (n1 < 5 || !window.wOff || !window.NV || !NV.map || NV.tgt || (q && q.classList.contains('on')) || md.classList.contains('on')) return;
+    clearInterval(t1);
+    try { if (Date.now() < +(localStorage.getItem('w_offLater') || 0)) return; } catch (e) {}
+    if (!navigator.onLine) return;
+    wOff.ready().then(function (ok) {
+      if (!ok || wOff.list().some(function (k) { return k !== 'base'; })) return;
+      var all = wOff.all();
+      show('القارمن بدون نت', '<p>نزّل خريطة السعودية مرة وحدة، وتشتغل معك بالبر بدون شبكة: الطرق الترابية والشعبان وأسماء المعالم.</p><button class="big" id="ofA">نزّل السعودية كاملة · ' + mb(wOff.size(wOff.need(all))) + ' ميقا</button><button class="big g" id="ofS">اختر منطقة أصغر</button><button class="big g" id="ofL">بعدين</button><p style="margin:12px 0 0;font-size:13.5px">يفضّل على الواي فاي. وتلقاها بأي وقت في «المزيد».</p>');
+      try { localStorage.setItem('w_offLater', Date.now() + 3 * 864e5); } catch (e) {}
+      $('ofA').onclick = function () { load(['', 'السعودية كاملة', '', all]); }; $('ofS').onclick = off; $('ofL').onclick = shut;
+    });
+  }, 700); }
 })();

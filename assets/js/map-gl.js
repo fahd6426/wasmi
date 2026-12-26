@@ -11,7 +11,7 @@
   var idx = null, idxP = null, have = {}, haveP = tx('readonly', function (s) { return s.getAllKeys(); }).then(function (k) { k.forEach(function (x) { have[x] = 1; }); }).catch(function () {});
   function index() {
     return idxP || (idxP = fetch(HOST + 'index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { idx = j; try { localStorage.setItem('w_mapi', JSON.stringify(j)); } catch (e) {} return j; })
-      .catch(function () { try { idx = JSON.parse(localStorage.getItem('w_mapi')); } catch (e) {} if (!idx) idxP = null; return idx; }));
+      .catch(function () { try { idx = JSON.parse(localStorage.getItem('w_mapi')); } catch (e) {} if (idx) return idx; idxP = null; return window.Capacitor ? fetch('/maps/index.json').then(function (r) { return r.json(); }).then(function (j) { return idx = j; }).catch(function () { return null; }) : null; }));
   }
   function Mem(k, buf) { this.k = k; this.b = buf; }
   Mem.prototype.getKey = function () { return this.k; };
@@ -23,7 +23,10 @@
       if (!have[k]) return null; return tx('readonly', function (s) { return s.get(k); });
     }).catch(function () { return null; }).then(function (b) {
       if (b) return (b.arrayBuffer ? b.arrayBuffer() : Promise.resolve(b)).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); });
-      return new pmtiles.PMTiles(new pmtiles.FetchSource((k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles'));
+      var net = function () { return new pmtiles.PMTiles(new pmtiles.FetchSource(HOST + k + '.pmtiles')); };
+      if (k !== 'base' || !window.Capacitor) return net();
+      /* بالتطبيق: الخريطة العامة موجودة داخله */
+      return fetch('/maps/base.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); }).catch(net);
     });
   }
   function tile(z, x, y, sig) {
@@ -228,7 +231,7 @@
     list: function () { return Object.keys(have); }, size: function (a) { return a.reduce(function (s, k) { return s + (idx && idx.cells[k] || 0); }, 0); }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
     get: function (list, prog, ctl) { var i = 0, tot = this.size(list) || 1, done = 0;
       function one() { if (ctl && ctl.stop) return Promise.reject('stop'); if (i >= list.length) return Promise.resolve(); var k = list[i++];
-        return fetch(HOST + k + '.pmtiles?v=' + idx.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += idx.cells[k] || 0; prog(done / tot); return one(); }); }
+        return fetch((k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += idx.cells[k] || 0; prog(done / tot); return one(); }); }
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       return Promise.all([one(), one(), one()]); },
     clear: function () { return tx('readwrite', function (s) { return s.clear(); }).then(function () { have = {}; arch = {}; }); }
