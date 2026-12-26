@@ -98,6 +98,7 @@
   /* ===== الخريطة بدون نت ===== */
   function mb(n) { return n < 10 ? A(n.toFixed(1)).replace('.', '٫') : A(Math.round(n)); }
   function off() {
+    if (!window.wOff) { try { sessionStorage.setItem('w_off', '1'); } catch (e) {} location.href = '/garmin.html?new=1'; return; }
     show('الخريطة بدون نت', '<p>لحظة…</p>');
     wOff.ready().then(function (ok) {
       if (!md.classList.contains('on')) return;
@@ -130,11 +131,13 @@
   /* ===== المزيد ===== */
   function more() {
     var R = [['back', '↩️', 'رجّعني على جرتي', NV.pts.length > 1 ? 'نفس طريقك اللي جيت منه' : 'سجّل جرتك أول'], ['loc', '📍', 'شارك موقعي', 'رابط يوديهم لك'], ['trk', '🚙', 'شارك الجرة', 'أرسل طريقك للي وراك'], ['ms', '📏', 'قياس المسافة', 'بين نقطتين أو أكثر على الخريطة'], ['cp', '📋', 'انسخ الإحداثيات', NV.co ? NV.co.latitude.toFixed(5) + ', ' + NV.co.longitude.toFixed(5) : 'ننتظر موقعك'], ['rs', '🗑', 'امسح الجرة', 'تبدأ تسجيل من جديد']];
-    if (window.wOff) R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
+    if (!window.Capacitor) R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
     show('المزيد', R.map(function (r) { return '<button class="rw" data-a="' + r[0] + '"><span class="e">' + r[1] + '</span><span class="tt"><b' + (r[0] === 'cp' ? ' id="nvCl"' : '') + '>' + r[2] + '</b><small>' + r[3] + '</small></span></button>'; }).join(''));
     var F = { off: off, back: back, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
     each('.rw', function (b) { b.onclick = function () { F[b.dataset.a](); }; });
   }
   window.wBar = { places: places, save: save, back: back, sos: sos, more: more, draw: draw };
   if (window.NV && NV.map) draw();
+  /* جاي من زر «الخريطة بدون نت» في الخريطة القديمة: افتحها له على طول */
+  try { if (sessionStorage.getItem('w_off')) { sessionStorage.removeItem('w_off'); window.wNoAsk = 1; var n0 = 0, tm = setInterval(function () { var q = $('nvAsk'); if (++n0 > 240) return clearInterval(tm); if (window.wOff && window.NV && NV.map && NV.co && !(q && q.classList.contains('on'))) { clearInterval(tm); off(); } }, 500); } } catch (e) {}
 })();
