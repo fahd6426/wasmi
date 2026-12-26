@@ -67,13 +67,68 @@
     /* أقرب نقطة من آخر الجرة: لو مر من نفس المكان مرتين نبدأ من الأخيرة */
     for (var i = P.length - 1; i >= 0; i--) { var d = gpsHav(m, { la: P[i][0], lo: P[i][1] }); if (d < bd - 15) { bd = d; bi = i; } }
     if (bi < 1) { shut(); alert('أنت عند بداية جرتك.'); return; }
-    var sh = plSimp(P.slice(0, bi + 1).reverse(), 4), e = sh[sh.length - 1];
+    var sh = plSimp(P.slice(0, bi + 1).reverse(), 4);
+    follow(sh, 'بداية جرتك');
+  }
+  /* امش على مسار جاهز (جرتي أو ملف GPX) */
+  function follow(sh, name) {
+    var m = me(), e = sh[sh.length - 1];
     if (NV.ms) nvMsOff(); shut();
-    nvTarget(e[0], e[1], 'بداية جرتك', 'other', 1);
+    nvTarget(e[0], e[1], name, 'other', 1);
     NV.rt = { sh: sh, len: 0, e0: 0 }; nvPrep(NV.rt); NV.rt.len = NV.rt.shT;
     NV.rtL.clearLayers(); NV.rt.linePass = L.polyline([], { color: '#8d8478', weight: 6, opacity: .85 }).addTo(NV.rtL);
     NV.rt.lineRemH = L.polyline(sh, { color: '#3a2414', weight: 10, opacity: .55 }).addTo(NV.rtL); NV.rt.lineRem = L.polyline(sh, { color: '#ffc93c', weight: 6 }).addTo(NV.rtL);
     NV.tgLine.setStyle({ opacity: 0 }); NV.map.fitBounds(L.latLngBounds(sh.concat([[m.la, m.lo]])).pad(.2), { maxZoom: 16 }); nvTgtUpd(); nvLw();
+  }
+
+  /* ===== ملفات المسارات GPX ===== */
+  function gx() { try { var a = JSON.parse(localStorage.getItem('w_gpx') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function gxPut(a) { try { localStorage.setItem('w_gpx', JSON.stringify(a)); return true; } catch (e) { return false; } }
+  function len(p) { var s = 0; for (var i = 1; i < p.length; i++) s += gpsHav({ la: p[i - 1][0], lo: p[i - 1][1] }, { la: p[i][0], lo: p[i][1] }); return s; }
+  function gpx(msg) {
+    var a = gx();
+    show('ملفات المسارات GPX', (msg ? '<p style="color:#9fe0a8">' + msg + '</p>' : '<p>افتح مسار جاي من جهاز قارمن أو أي برنامج رحلات وامش عليه، أو صدّر جرتك لها.</p>')
+      + '<button class="big" id="gxO">📂 افتح ملف GPX</button><div class="two"><button class="big g" id="gxT">صدّر جرتي</button><button class="big g" id="gxP">صدّر أماكني</button></div><input type="file" id="gxF" style="display:none"><div style="height:10px"></div>'
+      + a.map(function (g, i) { return '<div class="rw"><span class="e">🧭</span><span class="tt"><b>' + esc(g.n) + '</b><small>' + nvFmt(g.d) + '</small></span><button class="del" data-i="' + i + '" aria-label="حذف">🗑</button><button class="go" data-i="' + i + '">افتحه</button></div>'; }).join(''));
+    var f = $('gxF'); $('gxO').onclick = function () { f.click(); };
+    f.onchange = function () { var x = f.files[0]; if (!x) return; var r = new FileReader(); r.onload = function () { gxIn(String(r.result), x.name); }; r.onerror = function () { alert('ما قدرنا نقرأ الملف.'); }; r.readAsText(x); };
+    $('gxT').onclick = function () { if (NV.pts.length < 2) { alert('ما فيه جرة مسجلة. اضغط «سجّل» أول ما تمشي، وبعدها صدّرها.'); return; }
+      gxOut('جرتي', '<trk><name>جرتي من قارمن وسمي</name><trkseg>' + NV.pts.map(function (p) { return '<trkpt lat="' + p[0].toFixed(6) + '" lon="' + p[1].toFixed(6) + '"/>'; }).join('') + '</trkseg></trk>'); };
+    $('gxP').onclick = function () { var l = get(); if (!l.length) { alert('ما حفظت أماكن للحين.'); return; }
+      gxOut('أماكني', l.map(function (p) { return '<wpt lat="' + p.la + '" lon="' + p.lo + '"><name>' + esc(p.n) + '</name></wpt>'; }).join('')); };
+    each('.go', function (b) { b.onclick = function () { gxGo(gx()[+b.dataset.i]); }; });
+    each('.del', function (b) { b.onclick = function () { var l = gx(), g = l[+b.dataset.i]; if (g && confirm('تحذف «' + g.n + '»؟')) { l.splice(+b.dataset.i, 1); gxPut(l); gpx(); } }; });
+  }
+  function gxIn(s, fn) {
+    var d = new DOMParser().parseFromString(s, 'text/xml'), T = function (e, t) { return Array.prototype.slice.call(e.getElementsByTagNameNS('*', t)); };
+    if (!T(d, 'gpx').length || T(d, 'parsererror').length) { alert('هذا الملف مو GPX أو فيه خلل.'); return; }
+    var nm = function (e) { for (var c = e.firstElementChild; c; c = c.nextElementSibling) if (c.localName === 'name') return c.textContent.trim(); return ''; };
+    var pt = function (e) { return [+e.getAttribute('lat'), +e.getAttribute('lon')]; }, ok = function (p) { return isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && (p[0] || p[1]); };
+    var base = fn.replace(/\.[^.]*$/, ''), tr = T(d, 'trk').map(function (e) { return [nm(e), T(e, 'trkpt').map(pt).filter(ok)]; }).concat(T(d, 'rte').map(function (e) { return [nm(e), T(e, 'rtept').map(pt).filter(ok)]; })).filter(function (t) { return t[1].length > 1; });
+    var wp = T(d, 'wpt').map(function (e) { var p = pt(e); return { n: (nm(e) || 'نقطة').slice(0, 40), la: p[0], lo: p[1] }; }).filter(function (p) { return ok([p.la, p.lo]); });
+    if (!tr.length && !wp.length) { alert('الملف ما فيه مسارات ولا نقاط.'); return; }
+    var l = gx(), nw = tr.map(function (t, i) { return { n: (t[0] || base + (tr.length > 1 ? ' ' + A(i + 1) : '')).slice(0, 60), d: Math.round(len(t[1])), p: plEnc(plSimp(t[1], 4)) }; });
+    nw.forEach(function (g) { l = l.filter(function (o) { return o.p !== g.p; }); }); l = nw.concat(l);
+    if (nw.length && !gxPut(l)) { alert('ما فيه مساحة كافية لحفظ المسار. احذف مسارات قديمة وجرّب.'); return; }
+    var msg = [];
+    if (wp.length && confirm('الملف فيه ' + A(wp.length) + ' نقطة محفوظة. تضيفها لأماكنك؟')) {
+      var P = get(), n = 0; wp.forEach(function (w) { if (P.some(function (o) { return gpsHav(o, w) < 5; })) return; P.push({ n: w.n, la: +w.la.toFixed(6), lo: +w.lo.toFixed(6), k: 'other', t: Date.now() }); n++; });
+      if (put(P)) { draw(); msg.push(n ? 'أضفنا ' + A(n) + ' نقطة لأماكنك.' : 'النقاط موجودة عندك من قبل.'); } else alert('ما فيه مساحة كافية لحفظ النقاط.');
+    }
+    if (nw.length === 1 && !msg.length) gxGo(nw[0]); else gpx((nw.length ? 'انحفظ ' + (nw.length === 1 ? 'المسار' : A(nw.length) + ' مسارات') + '. ' : '') + msg.join(' '));
+  }
+  function gxGo(g) {
+    if (!g) return; var p = plDec(g.p), m = me(), a = m ? gpsHav(m, { la: p[0][0], lo: p[0][1] }) : 0, z = p[p.length - 1], b = m ? gpsHav(m, { la: z[0], lo: z[1] }) : 0;
+    show(esc(g.n), '<p>طول المسار ' + nvFmt(g.d) + '.' + (m ? '<br>بدايته تبعد عنك ' + nvFmt(a) + '، ونهايته ' + nvFmt(b) + '.' : '') + '</p><button class="big" id="gx1">امش عليه من البداية</button><button class="big g" id="gx2">بالعكس، من النهاية للبداية</button><button class="big g" id="gx3">رجوع</button>');
+    var go = function (s, n) { if (!me()) { alert('ننتظر نحدد موقعك، جرّب بعد ثواني.'); return; } follow(s, n); };
+    $('gx1').onclick = function () { go(p, 'نهاية المسار'); }; $('gx2').onclick = function () { go(p.slice().reverse(), 'بداية المسار'); }; $('gx3').onclick = function () { gpx(); };
+  }
+  function gxOut(name, body) {
+    var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }, fn = name + '-' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '.gpx';
+    var b = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="wasmii.com" xmlns="http://www.topografix.com/GPX/1/1">' + body + '</gpx>'], { type: 'application/gpx+xml' }), f = null;
+    try { f = new File([b], fn, { type: 'application/gpx+xml' }); } catch (e) {}
+    var dl = function () { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 20000); };
+    if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iP(hone|ad|od)|Android|Mac/.test(navigator.userAgent)) navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); }); else dl();
   }
 
   /* ===== طوارئ ===== */
@@ -130,10 +185,10 @@
 
   /* ===== المزيد ===== */
   function more() {
-    var R = [['back', '↩️', 'رجّعني على جرتي', NV.pts.length > 1 ? 'نفس طريقك اللي جيت منه' : 'سجّل جرتك أول'], ['loc', '📍', 'شارك موقعي', 'رابط يوديهم لك'], ['trk', '🚙', 'شارك الجرة', 'أرسل طريقك للي وراك'], ['ms', '📏', 'قياس المسافة', 'بين نقطتين أو أكثر على الخريطة'], ['cp', '📋', 'انسخ الإحداثيات', NV.co ? NV.co.latitude.toFixed(5) + ', ' + NV.co.longitude.toFixed(5) : 'ننتظر موقعك'], ['rs', '🗑', 'امسح الجرة', 'تبدأ تسجيل من جديد']];
+    var R = [['back', '↩️', 'رجّعني على جرتي', NV.pts.length > 1 ? 'نفس طريقك اللي جيت منه' : 'سجّل جرتك أول'], ['loc', '📍', 'شارك موقعي', 'رابط يوديهم لك'], ['trk', '🚙', 'شارك الجرة', 'أرسل طريقك للي وراك'], ['gx', '🧭', 'ملفات المسارات GPX', 'افتح مسار جاهز أو صدّر جرتك'], ['ms', '📏', 'قياس المسافة', 'بين نقطتين أو أكثر على الخريطة'], ['cp', '📋', 'انسخ الإحداثيات', NV.co ? NV.co.latitude.toFixed(5) + ', ' + NV.co.longitude.toFixed(5) : 'ننتظر موقعك'], ['rs', '🗑', 'امسح الجرة', 'تبدأ تسجيل من جديد']];
     R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
     show('المزيد', R.map(function (r) { return '<button class="rw" data-a="' + r[0] + '"><span class="e">' + r[1] + '</span><span class="tt"><b' + (r[0] === 'cp' ? ' id="nvCl"' : '') + '>' + r[2] + '</b><small>' + r[3] + '</small></span></button>'; }).join(''));
-    var F = { off: off, back: back, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
+    var F = { off: off, back: back, gx: function () { gpx(); }, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
     each('.rw', function (b) { b.onclick = function () { F[b.dataset.a](); }; });
   }
   window.wBar = { places: places, save: save, back: back, sos: sos, more: more, draw: draw };
