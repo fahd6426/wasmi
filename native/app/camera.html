@@ -9,6 +9,7 @@
 <button class="nb" id="b1"><img class="im" src="/assets/v2/raqruq.webp" alt=""><span class="sh"></span><span class="t"><b>كاشف النبات</b><em>صوّر النبتة ونقول لك اسمها</em></span><span class="c"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg></span></button>
 <input type="file" id="f1" accept="image/*" hidden>
 <p class="cr">كاشف النبات يحتاج نت. الصورة تنرسل لخدمة Pl@ntNet عشان تعرفها، وما نحفظها عندنا. <a href="/privacy.html">الخصوصية</a></p></main>
+<section id="ok" role="dialog" aria-label="موافقة"><div><h2>نرسل الصورة عشان نعرفها</h2><p>صورة النبتة بس تنرسل لخدمة Pl@ntNet، وهي ذكاء اصطناعي يتعرف على النباتات. ما نرسل اسمك ولا موقعك، وما نحفظ الصورة عندنا.</p><button class="bg1" id="oy">موافق</button><button class="no" id="on">مو الحين</button></div></section>
 <section id="res" aria-live="polite"><img class="ph" id="pc" alt="صورة النبتة"><button class="x" id="cx" aria-label="رجوع"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button><div class="bx"><div id="rs"></div><button class="a1" id="a1">صوّر نبتة ثانية</button><button class="a2" id="a2" hidden>أرسلها للربع</button></div></section>
 <script>
 (function(){var last='',busy=0,blob=null;
@@ -36,7 +37,7 @@ function go(f){if(!f||busy)return;busy=1;blob=null;$('a2').hidden=true;$('a1').d
  shrink(f).then(function(b){blob=b;var d=new FormData();d.append('image',b,'plant.jpg');return fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-plant',{method:'POST',body:d,signal:ac.signal})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw)
  .catch(function(){say('<p class="st">'+(navigator.onLine?'ما قدرنا نوصل للخدمة، جرّب مرة ثانية.':'ما فيه نت. الصورة تحتاج نت عشان نعرفها.')+'</p>')})
  .then(function(){clearTimeout(tm);busy=0;$('a1').disabled=false})}
-$('b1').onclick=$('a1').onclick=function(){$('f1').click()};$('f1').onchange=function(){var f=this.files[0];this.value='';go(f)};
+function pick(){var ok=0;try{ok=localStorage.getItem('w_plok')}catch(e){}if(ok)$('f1').click();else $('ok').classList.add('on')}$('b1').onclick=$('a1').onclick=pick;$('oy').onclick=function(){try{localStorage.setItem('w_plok','1')}catch(e){}$('ok').classList.remove('on');$('f1').click()};$('on').onclick=function(){$('ok').classList.remove('on')};$('f1').onchange=function(){var f=this.files[0];this.value='';go(f)};
 $('cx').onclick=function(){$('res').classList.remove('on')};
 $('a2').onclick=function(){var t='لقيت '+last+' بالبر 🌿 عرفتها من وسمي https://wasmii.com',o={text:t};try{var f=new File([blob],'wasmi.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))o.files=[f]}catch(e){}if(navigator.share)navigator.share(o).catch(function(){})};
 $('nb').onclick=function(){this.style.display='none';$('sf').classList.add('on');$('em').focus()};
