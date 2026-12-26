@@ -256,7 +256,7 @@ function nvTarget(la,lo,n,k,bk){if(!NV.map)return;if(NV.ms){nvMsAdd([la,lo]);ret
  if(NV.sheetTo)NV.sheetTo(0);
  if(NV.co)NV.map.fitBounds(L.latLngBounds([[la,lo],[NV.co.latitude,NV.co.longitude]]).pad(.35),{maxZoom:15});else NV.map.setView([la,lo],14);
  NV._ovAt=Date.now();clearTimeout(NV._ovT);NV._ovT=setTimeout(function(){if(NV.tgt&&NV.co){NV._prog=1;nvAutoRot(true);nvCenter();NV._prog=0}},3500);
- nvTgtUpd();nvRoute();nvWake();nvRcUI();nvSay('التوجيه إلى '+n)}
+ nvTgtUpd();nvRoute();nvWake();nvRcUI();nvSay('التوجيه إلى '+n,['go'])}
 /* المسار على الطرق والردميات (Valhalla / OpenStreetMap) */
 function nvPl6(s){var i=0,la=0,lo=0,o=[];while(i<s.length){var b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);o.push([la/1e6,lo/1e6])}return o}
 function nvRoute(re){var t=NV.tgt;if(!t||!NV.co||t.bk)return;if(re&&Date.now()-(NV._rtT||0)<60000)return;NV._rtT=Date.now();
@@ -276,7 +276,7 @@ function nvTgtUpd(){var t=NV.tgt;if(!t)return;var bx=document.getElementById('nv
  if(NV.rt&&d>=40){nvGuideT(me,NV.rt,'الطريق');bx.classList.add('tgt');var sm=document.getElementById('nvTr');sm.textContent=(sm.textContent?sm.textContent+' · ':'')+'خط مستقيم '+nvFmt(d);return}
  bx.className='nvturn on tgt';
  document.getElementById('nvTa').innerHTML='<svg viewBox="0 0 24 24" style="transform:rotate('+Math.round(b+nvBr())+'deg)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+NV_AR.st+'</svg>';
- if(d<40)nvSay1('arr'+t.la+t.lo,'وصلت '+t.n);
+ if(d<40)nvSay1('arr'+t.la+t.lo,'وصلت '+t.n,['ar']);
  document.getElementById('nvTd').textContent=d<40?'وصلت':nvFmt(d);
  document.getElementById('nvTt').textContent=t.n;
  document.getElementById('nvTr').textContent=d<40?'':'اتجاهه '+dname(b)+' · '+A(Math.round(b))+'°'+(NV.co.speed>1?' · توصله بعد '+A(Math.max(1,Math.round(d/NV.co.speed/60)))+' د':'')}
@@ -312,9 +312,20 @@ function nvCmpOn(){if(NV._cmpOn)return;function add(){NV._cmpOn=1;var ev='ondevi
 /* 🔊 صوت التوجيه */
 NV.voice=(function(){try{return localStorage.getItem('w_voice')!=='0'}catch(e){return true}})();NV.said={};
 function nvVoUI(){var b=document.getElementById('nvVo');if(b){b.textContent=NV.voice?'🔊':'🔇';b.classList.toggle('on',NV.voice)}}
-function nvSay(t){if(!NV.voice||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)});if(v.length)u.voice=v.find(function(x){return /SA/i.test(x.lang)})||v[0];u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function nvSay1(k,t){if(NV.said[k])return;NV.said[k]=1;nvSay(t)}
-function nvVoT(){NV.voice=!NV.voice;try{localStorage.setItem('w_voice',NV.voice?'1':'0')}catch(e){}nvVoUI();if(NV.voice)nvSay('تم تشغيل صوت التوجيه')}
+function nvSys(t){if(!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)});if(v.length)u.voice=v.find(function(x){return /SA/i.test(x.lang)})||v[0];u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* صوت وسمي المسجّل: ملفات قصيرة داخل التطبيق تشتغل بدون نت، ولو تعذّر الملف نرجع لصوت الجوال */
+var NVA={el:null,id:0,u:{}};
+setTimeout(function(){var l=['go','ar','fj','bt','bj','on','st'],i;for(i=100;i<=800;i+=50)l.push('b'+i);for(i=300;i<=900;i+=100)l.push('s'+i);
+ 'n s u'.split(' ').forEach(function(a){['r','l'].forEach(function(s){l.push(a+s)})});[1,'1_5',2,3,4,5,6,7,8,9,10,15,20,25,30,40,50].forEach(function(k){l.push('k'+k)});
+ (function nx(){var n=l.shift();if(!n)return;fetch('/assets/voice/'+n+'.mp3?v=1').then(function(r){return r.ok?r.blob():null}).then(function(b){if(b)NVA.u[n]=URL.createObjectURL(b)}).catch(function(){}).then(nx)})()},2500);
+function nvPlay(c,t){var a=NVA.el||(NVA.el=new Audio()),id=++NVA.id,q=c.slice();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ function bad(){if(id!==NVA.id)return;NVA.id++;nvSys(t)}
+ function nx(){if(id!==NVA.id||!q.length)return;var n=q.shift();a.src=NVA.u[n]||'/assets/voice/'+n+'.mp3?v=1';var p=a.play();if(p&&p.catch)p.catch(bad)}
+ a.onended=nx;a.onerror=bad;nx()}
+function nvSay(t,c){if(!NV.voice)return;if(c&&c.length)nvPlay(c,t);else nvSys(t)}
+function nvKm(m){if(m<950)return 's'+Math.max(300,Math.round(m/100)*100);var k=m/1000;k=k<1.75?Math.round(k*2)/2:k<12.5?Math.min(10,Math.round(k)):k<27.5?Math.round(k/5)*5:k<55?Math.round(k/10)*10:0;return k?'k'+String(k).replace('.','_'):'st'}
+function nvSay1(k,t,c){if(NV.said[k])return;NV.said[k]=1;if(c&&c[0]==='ar'){var n=Date.now();if(n-(NV._arT||0)<60000)return;NV._arT=n}nvSay(t,c)}
+function nvVoT(){NV.voice=!NV.voice;try{localStorage.setItem('w_voice',NV.voice?'1':'0')}catch(e){}nvVoUI();if(NV.voice)nvSay('تم تشغيل صوت التوجيه',['on']);else if(NVA.el){NVA.id++;NVA.el.pause()}}
 document.addEventListener('touchend',function u0(){document.removeEventListener('touchend',u0);try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
 function nvSpk(m){return m<1000?(Math.round(m/50)*50||50)+' متر':(m/1000).toFixed(1).replace('.0','')+' كيلو'}
 /* ☀️ الشاشة ما تطفي وقت التسجيل والتوجيه */
@@ -500,15 +511,15 @@ function nvGuideT(pt,T,W){var k=111320*Math.cos(pt.la*Math.PI/180),best=1e12,bp=
  if(!bp)return;
  var act=(T===NV.rt)||(!NV.tgt&&T===NV.shO);if(act&&best<25)NV.snap=[bp.la,bp.lo];
  if(T.lineRem&&best<60){var cut=[bp.la,bp.lo],rem=[cut].concat(T.sh.slice(bi)),pas=T.sh.slice(0,bi).concat([cut]);T.lineRem.setLatLngs(rem);T.lineRemH&&T.lineRemH.setLatLngs(rem);T.linePass&&T.linePass.setLatLngs(pas)}var el=document.getElementById('nvSt'),bx=document.getElementById('nvTurn'),left=T.shT-bs;
- var mute=NV.ms||(NV.tgt&&T!==NV.rt),pre=(T===NV.rt?'r':'s');function say(k,t){if(!mute)nvSay1(pre+k,t)}
+ var mute=NV.ms||(NV.tgt&&T!==NV.rt),pre=(T===NV.rt?'r':'s');function say(k,t,c){if(!mute)nvSay1(pre+k,t,c)}
  function show(cls,ic,big,line,small){if(NV.ms||(NV.tgt&&T!==NV.rt))return;bx.className='nvturn on '+cls;document.getElementById('nvTa').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+NV_AR[ic]+'</svg>';document.getElementById('nvTd').textContent=big;document.getElementById('nvTt').textContent=line;document.getElementById('nvTr').textContent=small}
- if(best>(T===NV.rt?60:40)){say('off'+Math.floor(Date.now()/60000),'ارجع لل'+W.slice(2));if(T===NV.rt&&best>150)nvRoute(true);var dn=dname(gpsBrg(pt,bp));show('off','back',nvFmt(best),'ارجع لل'+W.slice(2)+'، اتجه '+dn,'طول '+W+' '+nvFmt(T.shT));if(T!==NV.rt)el.textContent='↩︎ '+W+' تبعد '+nvFmt(best)+' '+dn;return}
- if(left<30){say('fin',T===NV.rt?'وصلت':'وصلت نهاية الجرة');show('fin','fin','وصلت',T===NV.rt?NV.tgt.n+' 🏁':'نهاية الجرة 🏁','');if(T!==NV.rt)el.textContent='🏁 وصلت نهاية الجرة';return}
+ if(best>(T===NV.rt?60:40)){say('off'+Math.floor(Date.now()/60000),'ارجع لل'+W.slice(2),[T===NV.rt?'bt':'bj']);if(T===NV.rt&&best>150)nvRoute(true);var dn=dname(gpsBrg(pt,bp));show('off','back',nvFmt(best),'ارجع لل'+W.slice(2)+'، اتجه '+dn,'طول '+W+' '+nvFmt(T.shT));if(T!==NV.rt)el.textContent='↩︎ '+W+' تبعد '+nvFmt(best)+' '+dn;return}
+ if(left<30){say('fin',T===NV.rt?'وصلت':'وصلت نهاية الجرة',[T===NV.rt?'ar':'fj']);show('fin','fin','وصلت',T===NV.rt?NV.tgt.n+' 🏁':'نهاية الجرة 🏁','');if(T!==NV.rt)el.textContent='🏁 وصلت نهاية الجرة';return}
  var nt=null;for(var j=0;j<T.turns.length;j++){if(T.turns[j].s>bs+8){nt=T.turns[j];break}}
- if(!nt){if(left>300)say('st'+Math.round(left/1000),'كمّل سيدا '+nvSpk(left));show('','st',nvFmt(left),T===NV.rt?'كمّل سيدا لين '+NV.tgt.n:'كمّل سيدا لين نهاية الجرة','');if(T!==NV.rt)el.textContent='✅ أنت على الجرة · باقي '+nvFmt(left);return}
+ if(!nt){if(left>300)say('st'+Math.round(left/1000),'كمّل سيدا '+nvSpk(left),[nvKm(left)]);show('','st',nvFmt(left),T===NV.rt?'كمّل سيدا لين '+NV.tgt.n:'كمّل سيدا لين نهاية الجرة','');if(T!==NV.rt)el.textContent='✅ أنت على الجرة · باقي '+nvFmt(left);return}
  var dd2=nt.s-bs,side=nt.r?'يمين':'يسار',ic=nt.t==='u'?(nt.r?'ur':'ul'):nt.t==='s'?(nt.r?'sr':'sl'):(nt.r?'r':'l'),
   act=nt.t==='u'?'لف ورا ('+side+')':nt.t==='s'?'خفّف '+side:'لف '+side;
- var spd=(NV.co&&NV.co.speed)||0,far=spd>14?800:spd>7?400:250,tid=Math.round(nt.s);if(dd2<=far&&dd2>90)say('f'+tid,'بعد '+nvSpk(dd2)+'، '+act);if(dd2<=60)say('n'+tid,'الحين، '+act);
+ var spd=(NV.co&&NV.co.speed)||0,far=spd>14?800:spd>7?400:250,tid=Math.round(nt.s),ac=nt.t+(nt.r?'r':'l');if(dd2<=far&&dd2>90)say('f'+tid,'بعد '+nvSpk(dd2)+'، '+act,['b'+Math.min(800,Math.max(100,Math.round(dd2/50)*50)),ac]);if(dd2<=60)say('n'+tid,'الحين، '+act,[ac]);
  show('',ic,dd2<30?'الحين':nvFmt(dd2),dd2<30?act:'بعدها '+act,'باقي '+nvFmt(left)+(T===NV.rt?' لين '+NV.tgt.n:' لين نهاية الجرة'));
  if(T!==NV.rt)el.textContent='✅ أنت على الجرة · باقي '+nvFmt(left)}
 /* وش حولك: معالم بالأسماء من خريطة OpenStreetMap */
