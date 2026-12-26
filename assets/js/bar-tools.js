@@ -95,11 +95,44 @@
     var b = $('soC'); if (b) b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { b.textContent = 'انسخ ✓'; }).catch(function () { prompt('انسخ:', tx); }); };
   }
 
+  /* ===== الخريطة بدون نت ===== */
+  function mb(n) { return n < 10 ? A(n.toFixed(1)).replace('.', '٫') : A(Math.round(n)); }
+  function off() {
+    show('الخريطة بدون نت', '<p>لحظة…</p>');
+    wOff.ready().then(function (ok) {
+      if (!md.classList.contains('on')) return;
+      if (!ok) { show('الخريطة بدون نت', '<p>ما قدرنا نجيب قائمة الخرائط. شبّك على النت وجرّب.</p>'); return; }
+      var b = NV.map.getBounds(), m = me(), o = [], big = b.getNorth() - b.getSouth() > 6;
+      if (m) o.push(['📍', 'حول موقعي', 'تقريباً ١٥٠ كم من كل جهة', wOff.cellsIn(m.la - 1.35, m.lo - 1.5, m.la + 1.35, m.lo + 1.5)]);
+      if (!big) o.push(['🗺️', 'المنطقة اللي على الشاشة', 'حرّك الخريطة لوجهتك وارجع هنا', wOff.cellsIn(b.getSouth(), b.getWest(), b.getNorth(), b.getEast())]);
+      o.push(['🇸🇦', 'السعودية كاملة', 'يفضّل على الواي فاي', wOff.all()]);
+      var h = '<p>نزّل المنطقة وأنت على النت، وبعدها الخريطة والطرق الترابية وأسماء المعالم تشتغل بدون شبكة.</p>' + o.map(function (r, i) {
+        var n = wOff.need(r[3]), s = wOff.size(n); return '<div class="rw"><span class="e">' + r[0] + '</span><span class="tt"><b>' + r[1] + '</b><small>' + r[2] + '</small></span>' + (n.length ? '<button class="go" data-i="' + i + '">نزّل ' + mb(s) + ' ميقا</button>' : '<b style="flex:none;color:#7fdc8c">موجودة ✓</b>') + '</div>';
+      }).join('');
+      var l = wOff.list(); if (l.length) h += '<p style="margin:14px 0 0">عندك الحين ' + mb(wOff.size(l)) + ' ميقا محفوظة.</p><button class="big g" id="ofD">احذف الخرائط المحفوظة</button>';
+      h += '<p style="margin:12px 0 0;font-size:13.5px">القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.</p>';
+      show('الخريطة بدون نت', h);
+      each('.go', function (x) { x.onclick = function () { load(o[+x.dataset.i]); }; });
+      if ($('ofD')) $('ofD').onclick = function () { if (confirm('تحذف كل الخرائط المحفوظة؟')) wOff.clear().then(off); };
+    });
+  }
+  function load(r) {
+    var n = wOff.need(r[3]), ctl = {};
+    show('ننزّل: ' + r[1], '<div style="height:14px;border-radius:9px;background:rgba(250,243,230,.12);overflow:hidden"><i id="ofB" style="display:block;height:100%;width:0;background:#dca24e;transition:width .3s"></i></div><p id="ofT" style="margin:12px 0 0">٠٪ · خل الصفحة مفتوحة لين يخلص</p><button class="big g" id="ofX">وقّف</button>');
+    $('ofX').onclick = function () { ctl.stop = 1; off(); };
+    wOff.get(n, function (f) { if ($('ofB')) { $('ofB').style.width = Math.round(f * 100) + '%'; $('ofT').textContent = A(Math.round(f * 100)) + '٪ · خل الصفحة مفتوحة لين يخلص'; } }, ctl)
+      .then(function () { names(r[3]); if (!ctl.stop && $('ofB')) { show('تم ✓', '<p>' + r[1] + ' محفوظة على جوالك وتشتغل بدون نت.</p><button class="big" id="ofK">تمام</button>'); $('ofK').onclick = shut; } })
+      .catch(function (e) { if (e === 'stop' || !$('ofB')) return; ctl.stop = 1; show('وقف التنزيل', '<p>انقطع النت أو ما فيه مساحة كافية. اللي نزل محفوظ، وتقدر تكمّل من نفس المكان.</p><button class="big" id="ofK">كمّل</button>'); $('ofK').onclick = function () { load(r); }; });
+  }
+  /* أسماء المعالم لنفس المنطقة */
+  function names(cs) { cs.forEach(function (c) { var a = c.split('_'), n = 256, w = a[0] / n * 360 - 180, e = (+a[0] + 1) / n * 360 - 180, f = function (y) { return Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI; }; try { nvCells(f(+a[1] + 1), w, f(+a[1]), e); } catch (x) {} }); }
+
   /* ===== المزيد ===== */
   function more() {
     var R = [['back', '↩️', 'رجّعني على جرتي', NV.pts.length > 1 ? 'نفس طريقك اللي جيت منه' : 'سجّل جرتك أول'], ['loc', '📍', 'شارك موقعي', 'رابط يوديهم لك'], ['trk', '🚙', 'شارك الجرة', 'أرسل طريقك للي وراك'], ['ms', '📏', 'قياس المسافة', 'بين نقطتين أو أكثر على الخريطة'], ['cp', '📋', 'انسخ الإحداثيات', NV.co ? NV.co.latitude.toFixed(5) + ', ' + NV.co.longitude.toFixed(5) : 'ننتظر موقعك'], ['rs', '🗑', 'امسح الجرة', 'تبدأ تسجيل من جديد']];
+    if (window.wOff) R.unshift(['off', '📥', 'الخريطة بدون نت', 'نزّل منطقتك قبل ما تطلع']);
     show('المزيد', R.map(function (r) { return '<button class="rw" data-a="' + r[0] + '"><span class="e">' + r[1] + '</span><span class="tt"><b' + (r[0] === 'cp' ? ' id="nvCl"' : '') + '>' + r[2] + '</b><small>' + r[3] + '</small></span></button>'; }).join(''));
-    var F = { back: back, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
+    var F = { off: off, back: back, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
     each('.rw', function (b) { b.onclick = function () { F[b.dataset.a](); }; });
   }
   window.wBar = { places: places, save: save, back: back, sos: sos, more: more, draw: draw };

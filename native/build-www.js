@@ -5,7 +5,7 @@ const SKIP = new Set(['native', '.git', '.github', 'tools', 'README.md', 'CNAME'
 fs.rmSync(OUT, { recursive: true, force: true });
 function copy(s, d) {
   const st = fs.statSync(s);
-  if (st.isDirectory()) { fs.mkdirSync(d, { recursive: true }); for (const f of fs.readdirSync(s)) if (!SKIP.has(f)) copy(path.join(s, f), path.join(d, f)); }
+  if (st.isDirectory()) { fs.mkdirSync(d, { recursive: true }); for (const f of fs.readdirSync(s)) if (!SKIP.has(f) && !/^\d+_\d+\.pmtiles$/.test(f)) copy(path.join(s, f), path.join(d, f)); }
   else fs.copyFileSync(s, d);
 }
 copy(SRC, OUT);
