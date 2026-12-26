@@ -1,0 +1,32 @@
+/* القارمن المختصر (التطبيق بس) */
+.in-app body.gpage{padding-bottom:var(--tab)}
+.in-app .gtop{display:none!important}
+.in-app .nvbar,.in-app .nvsh,.in-app #nvVo,.in-app #nvMkB,.in-app .leaflet-control-zoom,.in-app .nvrow:has(#nvMkB),.in-app .nvrow:has(#nvVo){display:none!important}
+.in-app .nvw{--st:env(safe-area-inset-top)}
+.in-app .nvme.nvsrb,.in-app .nvw:has(.nvturn.on) .nvme.nvsrb{top:calc(var(--st) + 8px)!important;left:16px;right:16px;width:auto;height:54px;border:0;border-radius:27px;background:#1c1009;color:#d9c8ae;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:3px 20px 0;font:500 18px Tajawal,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.in-app .nvsrb svg{width:22px;height:22px;margin-top:-3px}.in-app .nvsrb::after{content:"وين تبي تروح؟"}
+.in-app .nvw:has(.nvturn.on) .nvsrb{display:none!important}
+.in-app #nvCmp{top:calc(var(--st) + 76px)!important;left:16px;width:58px;height:58px}
+.in-app .nvlay{top:calc(var(--st) + 146px)!important;right:auto!important;left:16px}.in-app .nvlay .nvb{width:58px;height:58px;border-radius:50%;border:0;background:#1c1009;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.in-app .nvlay .nvpop{right:auto!important;left:66px!important}
+.in-app .nvw:has(.nvturn.on) #nvCmp{top:calc(var(--tb,100px) + 12px)!important}.in-app .nvw:has(.nvturn.on) .nvlay{top:calc(var(--tb,100px) + 82px)!important}
+.in-app .nvturn{top:calc(var(--st) + 8px);left:12px;right:12px;border-radius:26px;padding:16px 18px;gap:16px}.in-app .nvturn b{font-size:34px;line-height:1.2}.in-app .nvturn span{font-size:20px}.in-app .nvturn small{font-size:14px}.in-app .nvturn .ar{width:58px;height:58px}.in-app .nvturn .ar svg{width:56px;height:56px}
+.in-app .nvturn.on:not(.ms) .x{display:none}
+.in-app .nvsr{top:calc(var(--st) + 8px);left:12px;right:12px}
+.in-app .leaflet-bottom.leaflet-left{left:8px;bottom:26px}.in-app .leaflet-bottom.leaflet-right{bottom:22px}
+.in-app .nvme.nvmy{width:54px;height:54px;border-radius:50%;padding:0;justify-content:center;background:#FAF3E6}.in-app .nvmy span{display:none}
+.in-app .nvrc{bottom:calc(var(--ph,170px) + 14px)!important}.in-app .nvpk{bottom:calc(var(--ph,170px) + 14px)!important}
+#wPan{flex:none;position:relative;z-index:700;margin-top:-22px;background:#1c1009;border-radius:28px 28px 0 0;padding:16px 16px 10px;box-shadow:0 -8px 24px rgba(0,0,0,.35);color:#FAF3E6;font-family:Tajawal,sans-serif}
+#wPan button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+#wPan .r1{display:flex;align-items:center;gap:12px;margin-bottom:8px}#wPan .sp{flex:1;min-width:0;font-size:15.5px;font-weight:500;color:#d9c8ae;line-height:1.4}#wPan .sp b{display:block;font-size:25px;font-weight:800;color:#FAF3E6;line-height:1.25}
+#wPan .rec{flex:none;min-height:54px;border:0;border-radius:27px;background:#dca24e;color:#2a1508;font-weight:800;font-size:18px;padding:3px 22px 0}#wPan .rec.on{background:#c9362b;color:#fff}
+#wPan .r2{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(250,243,230,.12)}#wPan .r2 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border:0;background:none;font-size:14.5px;font-weight:700;padding:0}#wPan .r2 .s svg{color:#ff8a7d}
+#wPan .nv{display:none}#wPan .g3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:15px;font-weight:500;color:#cbb79d}#wPan .g3 b{display:block;font-size:30px;font-weight:800;color:#FAF3E6;line-height:1.25;white-space:nowrap}
+#wPan .g2b{display:flex;gap:12px;margin-top:14px}#wPan .g2b button{flex:1;min-height:56px;border:0;border-radius:28px;font-weight:800;font-size:19px;padding:3px 0 0}#wPan .en{background:#c9362b}#wPan .mu{background:#3a2414}
+body.wnav #wPan .nm{display:none}body.wnav #wPan .nv{display:block}body.wnav #wPan{padding:20px 20px calc(max(env(safe-area-inset-bottom),12px) + 10px)}
+body.wnav #wTab{display:none}.in-app body.gpage.wnav{padding-bottom:0}
+/* وش حولي */
+.in-app body.ard .nvsh{display:flex!important;position:absolute;right:0;left:0;bottom:0;height:62%!important;max-height:none;margin:0;z-index:1200;border-radius:28px 28px 0 0;padding:16px 16px 0}.in-app .nvsh .nvgrab,.in-app .nvsh .nvbt,.in-app .nvsh .nvst{display:none!important}
+#wArX{display:none}body.ard #wArX{display:grid;position:absolute;left:14px;top:14px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:#2b190e;color:#FAF3E6;place-items:center;padding:0;font-size:18px}
+.in-app .nvmd{z-index:9600!important}
+.in-app #nvCmp svg{width:100%!important;height:100%!important}.in-app .nvw:has(.nvsr.on) .nvsrb{visibility:hidden}

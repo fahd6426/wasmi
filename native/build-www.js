@@ -10,6 +10,8 @@ function copy(s, d) {
 }
 copy(SRC, OUT);
 fs.copyFileSync(path.join(__dirname, 'native-bridge.js'), path.join(OUT, 'native-bridge.js'));
+// تصميم التطبيق المختصر: صفحات التطبيق تحل مكان صفحات الموقع
+(function over(s, d) { for (const f of fs.readdirSync(s)) { const a = path.join(s, f), b = path.join(d, f); if (fs.statSync(a).isDirectory()) { fs.mkdirSync(b, { recursive: true }); over(a, b); } else fs.copyFileSync(a, b); } })(path.join(__dirname, 'app'), OUT);
 let n = 0;
 (function inject(d) {
   for (const f of fs.readdirSync(d)) {
@@ -17,7 +19,7 @@ let n = 0;
     if (fs.statSync(p).isDirectory()) inject(p);
     else if (f.endsWith('.html')) {
       let h = fs.readFileSync(p, 'utf8');
-      if (!h.includes('native-bridge.js')) { h = h.replace(/<head([^>]*)>/i, '<head$1><script src="/native-bridge.js"></script>'); h = h.replace(/(<meta name="viewport" content="[^"]*)(")/i, (m, a, q) => a.includes('viewport-fit') ? m : a + ', viewport-fit=cover' + q); h = h.replace(/https:\/\/fonts\.googleapis\.com\/css2\?([^"']+)/g, (m, q) => { const f = [...q.matchAll(/family=([^:&]+)/g)].map(x => x[1]); return f.every(x => x === 'Tajawal' || x === 'Reem+Kufi') ? '/assets/ml/fonts.css' : m; }); fs.writeFileSync(p, h); n++; }
+      if (!h.includes('native-bridge.js')) { h = h.replace(/<head([^>]*)>/i, '<head$1><script src="/native-bridge.js"></script>'); h = h.replace(/<\/head>/i, '<link rel="stylesheet" href="/app/app.css">' + (f === 'garmin.html' ? '<link rel="stylesheet" href="/app/garmin.css">' : '') + '</head>'); { const i = h.lastIndexOf('</body>'), x = '<script src="/app/app.js"></script>' + (f === 'garmin.html' ? '<script src="/app/garmin.js" defer></script>' : ''); h = i < 0 ? h + x : h.slice(0, i) + x + h.slice(i); } h = h.replace(/(<meta name="viewport" content="[^"]*)(")/i, (m, a, q) => a.includes('viewport-fit') ? m : a + ', viewport-fit=cover' + q); h = h.replace(/https:\/\/fonts\.googleapis\.com\/css2\?([^"']+)/g, (m, q) => { const f = [...q.matchAll(/family=([^:&]+)/g)].map(x => x[1]); return f.every(x => x === 'Tajawal' || x === 'Reem+Kufi') ? '/assets/ml/fonts.css' : m; }); fs.writeFileSync(p, h); n++; }
     }
   }
 })(OUT);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>كاشف الفقع</title><meta name="theme-color" content="#150b06">
+<link rel="stylesheet" href="/assets/ml/fonts.css"></head>
+<body class="ap">
+<div class="kf"><img class="im" src="/assets/v2/macro.webp" alt=""><span class="sh"></span></div>
+<main class="kb"><h1>كاشف الفقع</h1><p>خلك حولنا بموسم الفقع</p>
+<button class="bg1" id="nb">نبهني أول ما يفتح</button>
+<form id="sf"><input type="email" id="em" required placeholder="إيميلك" autocomplete="email" dir="ltr"><button class="bg1" id="sb" type="submit" style="margin-top:10px">نبهني</button></form><p class="mg" id="mg" aria-live="polite"></p>
+<button class="nb" id="b1"><img class="im" src="/assets/v2/raqruq.webp" alt=""><span class="sh"></span><span class="t"><b>كاشف النبات</b><em>صوّر النبتة ونقول لك اسمها</em></span><span class="c"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg></span></button>
+<input type="file" id="f1" accept="image/*" hidden>
+<p class="cr">كاشف النبات يحتاج نت. الصورة تنرسل لخدمة Pl@ntNet عشان تعرفها، وما نحفظها عندنا. <a href="/privacy.html">الخصوصية</a></p></main>
+<section id="res" aria-live="polite"><img class="ph" id="pc" alt="صورة النبتة"><button class="x" id="cx" aria-label="رجوع"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button><div class="bx"><div id="rs"></div><button class="a1" id="a1">صوّر نبتة ثانية</button><button class="a2" id="a2" hidden>أرسلها للربع</button></div></section>
+<script>
+(function(){var last='',busy=0,blob=null;
+/* أسماء نباتات البر عندنا: الاسم العلمي أو الجنس = الاسم الدارج */
+var N={"Calotropis procera":"عشر","Citrullus colocynthis":"حنظل (شري)","Cistanche":"ذانون","Rhazya stricta":"حرمل","Peganum harmala":"حرمل","Forsskaolea tenacissima":"لصيق","Rumex vesicarius":"حمّيض","Rumex cyprius":"حمّيض","Vachellia tortilis":"سمر","Vachellia gerrardi":"طلح","Vachellia seyal":"طلح","Vachellia flava":"سلم","Ochradenus baccatus":"قرضي","Lycium shawii":"عوسج","Phoenix dactylifera":"نخلة","Aizoon canariense":"دعاع","Pergularia tomentosa":"غلقة","Avicennia marina":"شورى (قرم)","Aerva javanica":"طرف","Blepharis":"شوك الضب","Anastatica hierochuntica":"كف مريم","Adenium obesum":"عدنة","Senna italica":"عشرق","Convolvulus arvensis":"عليق","Heliotropium bacciferum":"رمرام","Heliotropium digynum":"رمرام","Haloxylon salicornicum":"رمث","Haloxylon persicum":"غضا","Retama raetam":"رتم","Prosopis cineraria":"غاف","Lavandula":"ضرم","Cynomorium coccineum":"طرثوث","Zilla spinosa":"شبرم","Astragalus spinosus":"قتاد","Tribulus":"شرشر","Hyphaene thebaica":"دوم","Cyperus conglomeratus":"ثندى","Juniperus":"عرعر","Leptadenia pyrotechnica":"مرخ","Phragmites australis":"قصب","Capparis cartilaginea":"لصف","Capparis spinosa":"شفلح","Capparis decidua":"تنضب","Salvadora persica":"أراك","Ziziphus":"سدر","Asphodelus":"بروق","Moltkiopsis ciliata":"حماط","Ficus palmata":"حماط","Moringa peregrina":"بان","Malva":"خبيز","Pulicaria undulata":"جثجاث","Datura":"داتورة","Ricinus communis":"خروع","Panicum turgidum":"ثمام","Maerua crassifolia":"سرح","Calligonum":"أرطى","Teucrium polium":"جعدة","Solenostemma arghel":"حرجل","Withania somnifera":"عبب","Rhanterium epapposum":"عرفج","Tamarix aphylla":"أثل","Tamarix":"طرفا","Neurada procumbens":"سعدان","Helianthemum":"رقروق","Plantago ovata":"ربلة","Plantago boissieri":"ربلة","Portulaca oleracea":"رجلة","Cynodon dactylon":"ثيل","Launaea":"حوّا","Achillea fragrantissima":"قيصوم","Artemisia monosperma":"عاذر","Artemisia herba-alba":"شيح","Artemisia sieberi":"شيح","Horwoodia dicksoniae":"خزامى","Schimpera arabica":"خفج","Savignya parviflora":"قلقلان","Trigonella stellata":"نفل","Picris cyanocarpa":"حوذان","Anthemis":"أقحوان","Stipagrostis plumosa":"نصي","Stipagrostis drarii":"سبط","Lasiurus scindicus":"ضعة","Cenchrus divisus":"ثيموم","Ephedra alata":"علندى","Haplophyllum tuberculatum":"مسيكة","Ducrosia":"حزا","Atriplex":"رغل","Calendula":"حنوة","Emex spinosa":"حنبزان","Moraea sisyrinchium":"عنصيل","Olea europaea":"زيتون","Nerium oleander":"دفلى","Typha":"بردي","Alhagi":"عاقول","Opuntia ficus-indica":"تين شوكي (برشومي)","Cornulaca monacantha":"حاذ","Seidlitzia rosmarinus":"شنان","Halocnemum strobilaceum":"ثليث","Lotus halophilus":"حربث","Centaurea pseudosinaica":"مرار","Gagea":"زعيطمان","Dodonaea viscosa":"شث"};
+var $=function(i){return document.getElementById(i)},busy=0;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nm(x){if(N[x.s])return N[x.s];if(N[x.g])return N[x.g];
+ var bad=/زب |زغب|خبيث/,a=(x.a||[]).filter(function(t){return /[\u0621-\u064a]/.test(t)&&!bad.test(t.replace(/[\u064b-\u0652]/g,''))})[0];
+ if(a)a=a.replace(/\(.*?\)/g,'').replace(/[\u064b-\u0652]/g,'').replace(/[A-Za-z]/g,'').split(/[،,/]/)[0].trim();return a||x.s}
+function say(h){$('rs').innerHTML=h}
+function shrink(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){var k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?ok(b):no()},'image/jpeg',.88)};i.onerror=no;i.src=u})}
+function li(a){return '<ul class="ot">'+a.map(function(x){var n=nm(x);return '<li><span>'+esc(n)+'</span>'+(n===x.s?'':'<small>'+esc(x.s)+'</small>')+'</li>'}).join('')+'</ul>'}
+function uniq(r){var s={};return r.filter(function(x){var n=nm(x);if(s[n])return false;s[n]=1;return true})}
+function draw(d){$('a2').hidden=true;
+ if(!d.ok){say('<p class="st">'+(d.e==='quota'?'وصلنا الحد اليومي للصور. جرّب بكرة.':'صار خلل، جرّب مرة ثانية.')+'</p>');return}
+ var r=uniq(d.r||[]),t=r[0];
+ if(!t||t.p<3){say('<p class="lb">ما عرفناها</p><p class="st" style="margin-top:4px">قرّب أكثر من الزهرة أو الورق وصوّرها مرة ثانية.</p>');return}
+ if(t.p>=12){var n=nm(t);$('a2').hidden=false;last=n;say('<p class="lb">'+(t.p>=50?'هذي':'الأقرب إنها')+'</p><h2>'+esc(n)+'</h2>'+(n===t.s?'':'<p class="sc">'+esc(t.s)+'</p>')+(t.p<50&&r.slice(1).some(function(x){return x.p>=5})?'<p class="lb">وممكن تكون</p>'+li(r.slice(1).filter(function(x){return x.p>=5})):''));return}
+ say('<p class="lb">مو متأكدين، بس تشبه</p>'+li(r.filter(function(x){return x.p>=2}))+'<p class="hn">صوّر الزهرة أو الورق من قريب عشان نعرفها أدق.</p>')}
+
+function go(f){if(!f||busy)return;busy=1;blob=null;$('a2').hidden=true;$('a1').disabled=true;$('res').classList.add('on');$('res').scrollTop=0;say('<p class="st"><i></i>نشوف وش هي…</p>');
+ var p=$('pc');if(p._u)URL.revokeObjectURL(p._u);p.src=p._u=URL.createObjectURL(f);
+ var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},45000);
+ shrink(f).then(function(b){blob=b;var d=new FormData();d.append('image',b,'plant.jpg');return fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-plant',{method:'POST',body:d,signal:ac.signal})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw)
+ .catch(function(){say('<p class="st">'+(navigator.onLine?'ما قدرنا نوصل للخدمة، جرّب مرة ثانية.':'ما فيه نت. الصورة تحتاج نت عشان نعرفها.')+'</p>')})
+ .then(function(){clearTimeout(tm);busy=0;$('a1').disabled=false})}
+$('b1').onclick=$('a1').onclick=function(){$('f1').click()};$('f1').onchange=function(){var f=this.files[0];this.value='';go(f)};
+$('cx').onclick=function(){$('res').classList.remove('on')};
+$('a2').onclick=function(){var t='لقيت '+last+' بالبر 🌿 عرفتها من وسمي https://wasmii.com',o={text:t};try{var f=new File([blob],'wasmi.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))o.files=[f]}catch(e){}if(navigator.share)navigator.share(o).catch(function(){})};
+$('nb').onclick=function(){this.style.display='none';$('sf').classList.add('on');$('em').focus()};
+$('sf').onsubmit=function(e){e.preventDefault();var b=$('sb'),m=$('mg');b.disabled=true;m.textContent='لحظة…';fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-faqa-signup',{method:'POST',body:new URLSearchParams({email:$('em').value.trim(),src:'app',hp:''})}).then(function(r){if(!r.ok)throw 0;$('sf').classList.remove('on');m.textContent='تم! بنعلمك أول ما يفتح موسم الفقع'}).catch(function(){m.textContent='صار خلل، جرّب مرة ثانية';b.disabled=false})};
+})();
+</script>
+</body></html>

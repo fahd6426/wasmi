@@ -141,6 +141,17 @@
       });
     }).catch(function () {});
   }
+  window.wNotif = {
+    state: function (cb) { if (!LN) return cb('none'); LN.checkPermissions().then(function (r) { cb(r.display); }).catch(function () { cb('none'); }); },
+    ask: function (cb) {
+      if (!LN) return;
+      LN.checkPermissions().then(function (r) {
+        if (r.display === 'granted') { alert('الإشعارات شغالة. بنعلمك بدخول المواسم والنجوم.'); return cb && cb(); }
+        if (r.display === 'denied') { alert('الإشعارات موقفة. شغّلها من إعدادات الآيفون، ثم وسمي، ثم الإشعارات.'); return cb && cb(); }
+        LN.requestPermissions().then(function (x) { if (x.display === 'granted') scheduleAll(); cb && cb(); });
+      });
+    }
+  };
   if (LN && !window.__TOUR) {
     LN.addListener('localNotificationActionPerformed', function (e) {
       var u = e && e.notification && e.notification.extra && e.notification.extra.url;
