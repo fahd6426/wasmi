@@ -30,3 +30,7 @@ body.wnav #wTab{display:none}.in-app body.gpage.wnav{padding-bottom:0}
 #wArX{display:none}body.ard #wArX{display:grid;position:absolute;left:14px;top:14px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:#2b190e;color:#FAF3E6;place-items:center;padding:0;font-size:18px}
 .in-app .nvmd{z-index:9600!important}
 .in-app #nvCmp svg{width:100%!important;height:100%!important}.in-app .nvw:has(.nvsr.on) .nvsrb{visibility:hidden}
+
+/* عبارة «بدون نت» ما تغطي بطاقة التوجيه */
+.in-app:has(.nvturn.on) #w-off{display:none!important}
+.in-app body.gpage #w-off{top:calc(env(safe-area-inset-top) + 72px)!important;white-space:nowrap}

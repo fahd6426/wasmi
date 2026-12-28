@@ -166,7 +166,7 @@
         var n = wOff.need(r[3]), s = wOff.size(n); return '<div class="rw"><span class="e">' + r[0] + '</span><span class="tt"><b>' + r[1] + '</b><small>' + r[2] + '</small></span>' + (n.length ? '<button class="go" data-i="' + i + '">نزّل ' + mb(s) + ' ميقا</button>' : '<b style="flex:none;color:#7fdc8c">موجودة ✓</b>') + '</div>';
       }).join('');
       var l = wOff.list(); if (l.length) h += '<p style="margin:14px 0 0">عندك الحين ' + mb(wOff.size(l)) + ' ميقا محفوظة.</p><button class="big g" id="ofD">احذف الخرائط المحفوظة</button>';
-      h += '<p style="margin:12px 0 0;font-size:13.5px">القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.</p>';
+      h += '<p style="margin:12px 0 0;font-size:13.5px">' + (window.wRoute ? 'صور القمر الصناعي تحتاج نت. وحساب الطريق يشتغل بدون نت.' : 'القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.') + '</p>';
       show('الخريطة بدون نت', h);
       each('.go', function (x) { x.onclick = function () { load(o[+x.dataset.i]); }; });
       if ($('ofD')) $('ofD').onclick = function () { if (confirm('تحذف كل الخرائط المحفوظة؟')) wOff.clear().then(off); };
