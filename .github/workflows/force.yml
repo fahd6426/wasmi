@@ -1,0 +1,24 @@
+name: التحديث الإجباري
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"
+
+permissions:
+  contents: write
+
+concurrency: force
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/release/force.py
+      - run: |
+          if ! git diff --quiet data/notice.json; then
+            git -c user.name=wasmi-bot -c user.email=wasmi-bot@users.noreply.github.com commit -qam "تحديث إجباري للنسخة الجديدة"
+            git pull -q --rebase && git push -q
+          fi
