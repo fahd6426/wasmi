@@ -32,10 +32,5 @@
     return null;
   };
   Sense.prototype.calm = function () { this.hits = []; };
-  /* غروب الشمس (دقايق من الآن) */
-  function sunset(la, lo, now) {
-    var d = new Date(now), st = Date.UTC(d.getUTCFullYear(), 0, 0), n = Math.floor((now - st) / 864e5), r = Math.PI / 180, g = 2 * Math.PI / 365 * (n - 1 + .5), eq = 229.18 * (.000075 + .001868 * Math.cos(g) - .032077 * Math.sin(g) - .014615 * Math.cos(2 * g) - .040849 * Math.sin(2 * g)), dc = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g), ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(la * r) * Math.cos(dc)) - Math.tan(la * r) * Math.tan(dc)) / r, m = 720 - 4 * (lo - ha) - eq, day = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-    return (day + m * 60000 - now) / 60000;
-  }
-  var E = { Sense: Sense, hav: hav, brg: brg, sunset: sunset }; if (typeof module !== 'undefined') module.exports = E; else root.wSense = E;
+  var E = { Sense: Sense, hav: hav, brg: brg }; if (typeof module !== 'undefined') module.exports = E; else root.wSense = E;
 })(this);

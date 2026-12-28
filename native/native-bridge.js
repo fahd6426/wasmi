@@ -201,6 +201,26 @@
     setTimeout(pushReg, 4000);
   }
 
+  /* التحديث الإجباري: إذا نسخة الجوال أقدم من update.min بملف data/notice.json تطلع شاشة «حدّث». بدون نت ما تطلع، ولا وقت التسجيل أو التوجيه */
+  function old(v, m) { v = String(v).split('.'); m = String(m).split('.'); for (var i = 0; i < 3; i++) { var a = +v[i] || 0, b = +m[i] || 0; if (a !== b) return a < b; } return false; }
+  function mustUp() {
+    if (!P.App || !navigator.onLine || window.__TOUR || document.getElementById('wUp')) return;
+    if (window.NV && (NV.rec || NV.tgt)) return;
+    var gar = /garmin/.test(location.pathname); try { if (gar && sessionStorage.getItem('w_up') === '1') return; } catch (e) {}
+    Promise.all([P.App.getInfo(), fetch('/data/notice.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (x) {
+      var u = x[1] && x[1].update; if (!u || !u.on || !u.min || !old(x[0].version, u.min)) return;
+      if (window.NV && (NV.rec || NV.tgt)) return;
+      var d = document.createElement('div'); d.id = 'wUp'; d.dir = 'rtl';
+      d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#53341f;color:#FAF3E6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;font-family:Tajawal,system-ui,sans-serif';
+      d.innerHTML = '<img src="/assets/intro-logo.png" alt="" style="width:190px;margin-bottom:18px"><b style="font-size:26px;font-weight:800"></b><p style="font-size:17px;line-height:1.7;margin:10px 0 26px;color:#e8d2b2"></p><a href="https://apps.apple.com/sa/app/id6842235743" target="_blank" style="display:block;width:100%;max-width:330px;box-sizing:border-box;padding:17px;border-radius:18px;background:#e8d2b2;color:#3a2212;font-weight:800;font-size:19px;text-decoration:none">حدّث الحين</a><button type="button" style="margin-top:20px;background:none;border:0;color:#e8d2b2;font:700 15px Tajawal,sans-serif;text-decoration:underline;padding:10px">أنا بالبر الحين، افتح القارمن</button>';
+      d.querySelector('b').textContent = u.title || 'فيه تحديث جديد لوسمي'; d.querySelector('p').textContent = (u.lines || []).join(' ');
+      d.querySelector('button').onclick = function () { try { sessionStorage.setItem('w_up', '1'); } catch (e) {} if (gar) d.remove(); else location.href = '/garmin.html'; };
+      document.body.appendChild(d);
+    }).catch(function () {});
+  }
+  setTimeout(mustUp, 1800);
+  if (P.App) P.App.addListener('appStateChange', function (s) { if (s.isActive) setTimeout(mustUp, 1500); });
+
   /* ٤) روابط wasmii:// تفتح الصفحة داخل التطبيق */
   if (P.App) P.App.addListener('appUrlOpen', function (e) {
     var m = /^wasmii:\/\/(.*)$/.exec((e && e.url) || '') || /^https:\/\/(?:www\.)?wasmii\.com(\/.*)$/.exec((e && e.url) || '');

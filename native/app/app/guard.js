@@ -1,7 +1,7 @@
 /* رفيق وسمي: ينتبه للشخص وهو بالبر، ويساعده إذا ضاع. كله داخل الجوال وبدون نت */
 (function () {
   if (!window.wSense || !window.wBar || !window.NV) return;
-  var S = new wSense.Sense(), LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications, pend = null, busy = 0, cur = null, moving = 0, netT = null, lostOn = 0, B = null;
+  var S = new wSense.Sense(), LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications, pend = null, busy = 0, cur = null, netT = null, lostOn = 0, B = null;
   function gt(k) { try { return localStorage.getItem(k); } catch (e) { return null; } } function st(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function $(i) { return document.getElementById(i); }
   function me() { return NV.co ? { la: NV.co.latitude, lo: NV.co.longitude } : cur; }
@@ -13,48 +13,29 @@
   /* تجي من القارمن مع كل تحديث موقع، حتى والشاشة مقفلة إذا التسجيل أو التوجيه شغال */
   window.wGuard = function (p, c) {
     cur = { la: p.la, lo: p.lo }; if (!on() || NV.ms) return;
-    var now = p.t || Date.now(), sp = c.speed; if (sp > 1) moving = now;
+    var now = p.t || Date.now(), sp = c.speed;
     var r = S.add({ t: now, la: p.la, lo: p.lo, acc: c.accuracy, sp: sp });
-    if (r && now > +(gt('w_gdm') || 0)) check('lost', p, now);
-    else if (now - (window.__gs || 0) > 5 * 60000) { window.__gs = now; sun(p, now); }
+    if (r && now > +(gt('w_gdm') || 0)) check(p, now);
   };
-  function check(kind, p, now) {
+  function check(p, now) {
     if (busy || !window.wNear) return; busy = 1;
     wNear(p).then(function (n) {
-      busy = 0;
-      if (kind === 'lost') {
-        S.calm();
-        /* داخل المدن أو على المسفلت: يدور موقف أو محل، مو ضايع */
-        if ((n.town && n.town.d < 400) || (n.paved && n.paved.d < 250)) return;
-        st('w_gdm', now + 30 * 60000); fire('lost');
-      } else if (n.paved && n.paved.d > 5000 && (!n.town || n.town.d > 3000)) { st('w_gds', new Date(now).toDateString()); fire('sun', { m: kind.m, n: n, p: p }); }
+      busy = 0; S.calm();
+      /* داخل المدن أو على المسفلت: يدور موقف أو محل، مو ضايع */
+      if ((n.town && n.town.d < 400) || (n.paved && n.paved.d < 250)) return;
+      st('w_gdm', now + 30 * 60000); fire();
     }).catch(function () { busy = 0; });
   }
-  function sun(p, now) {
-    if (now - moving > 10 * 60000 || gt('w_gds') === new Date(now).toDateString()) return;
-    var m = wSense.sunset(p.la, p.lo, now); if (m > 60 || m < 5) return;
-    if (S.base.length && S.base.some(function (b) { return wSense.hav(b, p) < 1500; })) return;
-    check({ m: m }, p, now);
-  }
-  function fire(k, d) {
-    pend = [k, d];
-    if (document.hidden) {
-      if (k === 'lost') note(7001, 'أحسك تلف حول نفس المكان', 'تبي أدلك؟ افتح وسمي وأوريك أقرب طريق');
-      else note(7002, 'باقي شوي على الغروب', 'وأقرب مسفلت يبعد عنك ' + km(d.n.paved.d) + ' ' + dname(gpsBrg(d.p, d.n.paved)));
-    } else open();
+  function fire() {
+    pend = 1;
+    if (document.hidden) note(7001, 'أحسك تلف حول نفس المكان', 'تبي أدلك؟ افتح وسمي وأوريك أقرب طريق'); else open();
   }
   function open() {
     if (!pend || document.hidden) return; if (busyUI()) { setTimeout(open, 4000); return; }
-    var k = pend[0], d = pend[1]; pend = null;
-    if (k === 'lost') {
-      nvSay('أحسك تلف حول نفس المكان، تبيني أدلك على الطريق؟', ['lost']);
-      wBar.show('أحسك تلف حول نفس المكان', '<p>مريت من هنا قبل، تبي أدلك؟</p><button class="big" id="gdY">إيه دلني</button><button class="big g" id="gdN">لا، أعرف مكاني</button><button class="big g" id="gdT">أتمشى أو أدور فقع</button>');
-      $('gdY').onclick = lost; $('gdN').onclick = function () { st('w_gdm', Date.now() + 2 * 36e5); wBar.shut(); }; $('gdT').onclick = function () { st('w_gdm', Date.now() + 14 * 36e5); wBar.shut(); };
-    } else {
-      nvSay('الشمس قربت تغيب، وأنت بعيد عن الطريق', ['sun']);
-      wBar.show('باقي ' + A(Math.round(d.m)) + ' دقيقة على الغروب', '<p>أقرب مسفلت يبعد عنك ' + km(d.n.paved.d) + ' ' + dname(gpsBrg(d.p, d.n.paved)) + '</p><button class="big" id="gdG">ودّني له</button><button class="big g" id="gdN">بايت بالبر</button>');
-      $('gdG').onclick = function () { wBar.shut(); nvTarget(d.n.paved.la, d.n.paved.lo, 'أقرب مسفلت', 'other'); }; $('gdN').onclick = wBar.shut;
-    }
+    pend = null;
+    nvSay('أحسك تلف حول نفس المكان، تبيني أدلك على الطريق؟', ['lost']);
+    wBar.show('أحسك تلف حول نفس المكان', '<p>مريت من هنا قبل، تبي أدلك؟</p><button class="big" id="gdY">إيه دلني</button><button class="big g" id="gdN">لا، أعرف مكاني</button><button class="big g" id="gdT">أتمشى أو أدور فقع</button>');
+    $('gdY').onclick = lost; $('gdN').onclick = function () { st('w_gdm', Date.now() + 2 * 36e5); wBar.shut(); }; $('gdT').onclick = function () { st('w_gdm', Date.now() + 14 * 36e5); wBar.shut(); };
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(open, 600); });
 
