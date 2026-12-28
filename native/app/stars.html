@@ -4,7 +4,8 @@
 <style>
 html,body.ap{height:100%;overflow:hidden;background:#05060f}#sk{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .tp{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px);right:16px;left:16px;display:flex;gap:10px;align-items:center}
-.tp a,.tp button{height:50px;border:0;border-radius:25px;background:rgba(28,16,9,.92);color:#FAF3E6;display:flex;align-items:center;justify-content:center;font:700 17px Tajawal,sans-serif}.tp a{width:50px;flex:none}.tp button{flex:1;gap:10px;padding:3px 18px 0;color:#d9c8ae}
+.tp a,.tp button{height:50px;border:0;border-radius:25px;background:rgba(28,16,9,.92);color:#FAF3E6;display:flex;align-items:center;justify-content:center;font:700 17px Tajawal,sans-serif}#wk{position:fixed;inset:0;z-index:9500;background:#150b06;display:none;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 30px)}#wk.on{display:block}#wk .hd h2{margin:0;font-size:30px;font-weight:800}#wk h3{margin:18px 4px 8px;font-size:16px;font-weight:700;color:#f0c07a}#wk .ls{margin:0}#wk .in{margin:4px 4px 0;font-size:17px;line-height:1.6;color:#e4d5bb}#wk .ls button span{flex:1}#cd .ok{display:none;width:100%;height:50px;margin-top:10px;border:0;border-radius:25px;background:#dca24e;color:#2a1508;font:800 18px Tajawal,sans-serif;padding-top:3px}#cd .ok.on{display:block}
+.tp a{width:50px;flex:none}.tp button{flex:1;gap:10px;padding:3px 18px 0;color:#d9c8ae}
 #cd{position:fixed;z-index:5;right:16px;left:16px;bottom:calc(var(--tab) + 14px);background:rgba(28,16,9,.94);border-radius:24px;padding:15px 20px;min-height:86px}
 #cd b{display:block;font-size:29px;font-weight:800;line-height:1.3}#cd p{margin:0;font-size:16px;line-height:1.55;color:#e4d5bb}#cd em{font-style:normal;color:#f0c07a;font-weight:700}
 #ms{position:fixed;z-index:6;right:24px;left:24px;top:calc(env(safe-area-inset-top) + 76px);text-align:center;font-size:17px;font-weight:700;line-height:1.5;color:#1c1009;background:#f0c07a;border-radius:18px;padding:11px 16px 8px}#ms:empty{display:none}
@@ -14,12 +15,13 @@ html,body.ap{height:100%;overflow:hidden;background:#05060f}#sk{position:fixed;i
 </style></head>
 <body class="ap">
 <canvas id="sk" aria-label="خريطة السما"></canvas>
-<div class="tp"><a href="/more.html" aria-label="رجوع"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></a><button id="fb">دوّر نجم</button></div>
+<div class="tp"><a href="/more.html" aria-label="رجوع"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></a><button id="fb">دوّر نجم</button><button id="wb">امش على نجم</button></div>
 <div id="ms" aria-live="polite"></div>
-<div id="cd" aria-live="polite"><b id="cn">نجوم البر</b><p id="cp">وجّه الدائرة على أي نجم.</p></div>
-<section id="go"><img class="im" src="/assets/v2/h_mw_p.webp" alt=""><span class="sh"></span><h1>نجوم البر</h1><p>ارفع جوالك للسما، ونقول لك اسم النجم وموسمه. تشتغل بدون نت.</p><button class="bg1" id="gb">ابدأ</button><a href="/more.html">رجوع</a></section>
+<div id="cd" aria-live="polite"><b id="cn">نجوم البر</b><p id="cp">وجّه الدائرة على أي نجم</p><button class="ok" id="ck">ضبطته</button></div>
+<section id="go"><img class="im" src="/assets/v2/h_mw_p.webp" alt=""><span class="sh"></span><h1>نجوم البر</h1><p>ارفع جوالك للسما ونقول لك اسم النجم وموسمه، ونعلمك تمشي عليه لو ضاعت عليك الطريق. تشتغل بدون نت</p><button class="bg1" id="gb">ابدأ</button><a href="/more.html">رجوع</a></section>
 <section id="ls"><div class="hd"><h2>دوّر نجم</h2><button class="rb" id="lx" aria-label="إغلاق">✕</button></div><div id="lb"></div></section>
-<script src="/seasons-data.js"></script><script src="/app/astro.js"></script><script src="/app/stars.js"></script>
+<section id="wk"><div class="hd"><h2>امش على نجم</h2><button class="rb" id="wx" aria-label="إغلاق">✕</button></div><p class="in">قل لنا وين تبي، ونعطيك نجم تمشي عليه</p><div id="wl"></div></section>
+<script src="/seasons-data.js"></script><script src="/app/astro.js"></script><script src="/app/stars.js"></script><script src="/route/wroute.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},A=window.Astronomy,R=Math.PI/180,cv=$('sk'),cx=cv.getContext('2d'),W,H,D,F;
@@ -29,7 +31,7 @@ var COL=['#cfdcff','#ffffff','#ffe9c9','#ffc79a'],DEC=3.6;
 function eq(ra,de){var c=Math.cos(de*R);return[c*Math.cos(ra*R),c*Math.sin(ra*R),Math.sin(de*R)]}
 var ST=WST.map(function(s){return{q:eq(s[0],s[1]),m:s[2],c:COL[s[3]]}}),LN=WLN.map(function(g){return g.map(function(p){return{q:eq(p[0],p[1])}})}),
  NM=WNM.map(function(n){return{n:n[0],ra:n[1],de:n[2],q:eq(n[1],n[2]),k:n[3],s:n[4],t:n[5]}}),
- PL=[['Moon','القمر','🌙',''],['Venus','الزهرة','','كوكب، ألمع شي بالسما بعد القمر.'],['Jupiter','المشتري','','كوكب لامع، وما يرمش مثل النجوم.'],['Mars','المريخ','','كوكب لونه يميل للأحمر.'],['Saturn','زحل','','كوكب لونه أصفر هادي.'],['Mercury','عطارد','','كوكب قريب من الشمس، يبان وقت الشفق.']].map(function(p){return{b:p[0],n:p[1],t:p[3],k:1,pl:1}}),sun=-90;
+ PL=[['Moon','القمر','🌙',''],['Venus','الزهرة','','كوكب، ألمع شي بالسما بعد القمر.'],['Jupiter','المشتري','','كوكب لامع، وما يرمش مثل النجوم.'],['Mars','المريخ','','كوكب لونه يميل للأحمر.'],['Saturn','زحل','','كوكب لونه أصفر هادي.'],['Mercury','عطارد','','كوكب قريب من الشمس، يبان وقت الشفق.']].map(function(p){return{b:p[0],n:p[1],t:p[3],k:1,pl:1}}),sun=-90,SUN={n:'الشمس',k:1,pl:1},wk=null,cal=null,lock=0;
 /* موسم كل نجم من تقويم وسمي */
 NM.forEach(function(x){if(!x.s)return;S.forEach(function(s,i){if(x.sn)return;if(s.t.replace(/\(.*?\)/g,'').split('،').some(function(w){return w.trim()===x.s})||(!x.se&&s.n===x.s))x.sn=s.n})});
 /* مكان كل نجم الحين: شرق، شمال، فوق */
@@ -37,8 +39,8 @@ function tick(){var d=new Date(),ob=new A.Observer(pos.la,pos.lo,0),t=A.MakeTime
  function hz(q){var x=M[0][0]*q[0]+M[1][0]*q[1]+M[2][0]*q[2],y=M[0][1]*q[0]+M[1][1]*q[1]+M[2][1]*q[2],z=M[0][2]*q[0]+M[1][2]*q[1]+M[2][2]*q[2];return[-y,x,z]}
  ST.forEach(function(s){s.v=hz(s.q)});NM.forEach(function(s){s.v=hz(s.q)});LN.forEach(function(g){g.forEach(function(p){p.v=hz(p.q)})});
  function bod(b){var e=A.Equator(b,t,ob,true,true),h=A.Horizon(t,ob,e.ra,e.dec,'normal'),c=Math.cos(h.altitude*R);return[c*Math.sin(h.azimuth*R),c*Math.cos(h.azimuth*R),Math.sin(h.altitude*R)]}
- PL.forEach(function(p){p.v=bod(p.b)});sun=Math.asin(bod('Sun')[2])/R}
-window.__stars={NM:NM,PL:PL,tick:tick,pos:function(p){pos=p;tick()}};
+ PL.forEach(function(p){p.v=bod(p.b)});var sv=bod('Sun');SUN.v=sv;sun=Math.asin(sv[2])/R;if(wk)pick()}
+window.__stars={NM:NM,PL:PL,tick:tick,pos:function(p){pos=p;tick()},walk:function(){return wk},z:function(){axes();return Z},go:function(a,b,c){go(a,b,c)}};
 /* وجهة الجوال */
 var X=[1,0,0],Y=[0,0,1],Z=[0,1,0],cur=null,off=null,man=0,sens=false,yaw=170,pit=38,tgt=null,acc=0;
 function nrm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}function cr(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
@@ -48,13 +50,13 @@ function ori(e){if(e.alpha==null||e.beta==null)return;sens=true;var a=e.alpha*R,
  if(!cur)cur=[x,y,f];else{var k=.22;x=nrm([0,1,2].map(function(i){return cur[0][i]*(1-k)+x[i]*k}));y=[0,1,2].map(function(i){return cur[1][i]*(1-k)+y[i]*k});var p=dot(x,y);y=nrm([y[0]-p*x[0],y[1]-p*x[1],y[2]-p*x[2]]);f=cr(y,x);cur=[x,y,f]}
  var h=e.webkitCompassHeading,ac=e.webkitCompassAccuracy;if(h==null&&e.absolute){h=(360-e.alpha)%360;ac=10}
  /* الشمال ينضبط والجوال مسطّح، وبعدها الحساس يكمّل لحاله */
- if(h!=null&&h>=0&&(ac==null||(ac>=0&&ac<=35))&&f[2]<-.45&&Math.hypot(y[0],y[1])>.55){var o=h+(e.absolute?0:DEC)-Math.atan2(y[0],y[1])/R;if(off===null){off=o;acc=1}else{var d=((o-off)%360+540)%360-180;off+=d*(acc<25?.25:.04);acc++}}}
+ if(h!=null&&h>=0&&(ac==null||(ac>=0&&ac<=35))&&f[2]<-.45&&Math.hypot(y[0],y[1])>.55){if(lock)return;var o=h+(e.absolute?0:DEC)-Math.atan2(y[0],y[1])/R;if(off===null){off=o;acc=1}else{var d=((o-off)%360+540)%360-180;off+=d*(acc<25?.25:.04);acc++}}}
 function axes(){if(sens&&cur){var o=(off||0)+man;X=rz(cur[0],o);Y=rz(cur[1],o);Z=rz(cur[2],o)}else{var a=yaw*R,h=pit*R;X=[Math.cos(a),-Math.sin(a),0];Z=[Math.sin(a)*Math.cos(h),Math.cos(a)*Math.cos(h),Math.sin(h)];Y=[-Math.sin(a)*Math.sin(h),-Math.cos(a)*Math.sin(h),Math.cos(h)]}}
 function pj(v){var z=dot(v,Z);if(z<.12)return null;return[W/2+F*dot(v,X)/z,H*.44-F*dot(v,Y)/z]}
 function size(){D=Math.min(devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;F=W/2/Math.tan(32*R)}
 var last='',foc=null;
-function show(o){var k=o?o.n:'';if(k===last)return;last=k;foc=o;if(!o){$('cn').textContent='نجوم البر';$('cp').textContent='وجّه الدائرة على أي نجم.';return}$('cn').textContent=o.n;var h=[];if(o.sn)h.push('<em>'+(o.sn===o.n?'له موسم باسمه':'من نجوم موسم '+o.sn)+'</em>');if(o.t)h.push(o.t);$('cp').innerHTML=h.join(' · ')||(o.pl?'':'من نجوم الطوالع.')}
-function loop(){requestAnimationFrame(loop);if($('go').classList.contains('on')||$('ls').classList.contains('on')||document.hidden)return;axes();cx.setTransform(D,0,0,D,0,0);
+function show(o){if(wk||cal)return card(o);var k=o?o.n:'';if(k===last||(!o&&Date.now()<hold))return;last=k;foc=o;if(!o){$('cn').textContent='نجوم البر';$('cp').textContent='وجّه الدائرة على أي نجم';return}$('cn').textContent=o.n;var h=[];if(o.sn)h.push('<em>'+(o.sn===o.n?'له موسم باسمه':'من نجوم موسم '+o.sn)+'</em>');if(o.t)h.push(o.t.replace(/\.$/,''));$('cp').innerHTML=h.join(' · ')||(o.pl?'':'من نجوم الطوالع')}
+function loop(){requestAnimationFrame(loop);if($('go').classList.contains('on')||$('ls').classList.contains('on')||$('wk').classList.contains('on')||document.hidden)return;axes();cx.setTransform(D,0,0,D,0,0);
  var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05060f');g.addColorStop(1,'#121022');cx.fillStyle=g;cx.fillRect(0,0,W,H);
  cx.lineWidth=1;cx.strokeStyle='rgba(180,195,255,.2)';cx.beginPath();LN.forEach(function(s){var p=null;s.forEach(function(q){var c=pj(q.v);if(c&&p&&Math.hypot(c[0]-p[0],c[1]-p[1])<W*1.4){cx.moveTo(p[0],p[1]);cx.lineTo(c[0],c[1])}p=c})});cx.stroke();
  ST.forEach(function(s){var c=pj(s.v);if(!c||c[0]<-5||c[1]<-5||c[0]>W+5||c[1]>H+5)return;cx.globalAlpha=Math.max(.35,Math.min(1,1.15-s.m*.14));cx.fillStyle=s.c;cx.beginPath();cx.arc(c[0],c[1],Math.max(.7,3.9-s.m*.72),0,7);cx.fill()});cx.globalAlpha=1;
@@ -63,6 +65,8 @@ function loop(){requestAnimationFrame(loop);if($('go').classList.contains('on')|
  var up=[Y[2],X[2]],ang=Math.atan2(-X[2],Y[2]),hz=Z[2],y0=Math.abs(Y[2])+Math.abs(X[2])>.05?F*hz/Math.hypot(Y[2],X[2])/1:0;
  if(Math.hypot(X[2],Y[2])>.05){cx.save();cx.translate(W/2,H*.44);cx.rotate(-Math.atan2(X[2],Y[2])*-1);cx.fillStyle='rgba(58,36,20,.93)';cx.fillRect(-3*H,y0,6*H,6*H);cx.fillStyle='rgba(220,162,78,.7)';cx.fillRect(-3*H,y0-1,6*H,2);cx.restore()}
  cx.textAlign='center';cx.textBaseline='middle';['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'].forEach(function(n,i){var c=pj([Math.sin(i*45*R),Math.cos(i*45*R),0]);if(!c)return;cx.font=(i%2?'700 15px':'800 21px')+' Tajawal';cx.fillStyle=i?'#f0c07a':'#ff7a70';cx.fillText(n,c[0],c[1]+20)});
+ /* وجهته اللي يمشي لها */
+ if(wk&&wk.az!=null){var wa=wk.az*R,wc=pj([Math.sin(wa),Math.cos(wa),0]),wt=pj([Math.sin(wa)*.94,Math.cos(wa)*.94,.34]);if(wc&&wt){cx.setLineDash([9,8]);cx.lineWidth=4;cx.strokeStyle='#7fd48a';cx.beginPath();cx.moveTo(wc[0],wc[1]);cx.lineTo(wt[0],wt[1]);cx.stroke();cx.setLineDash([]);cx.font='800 17px Tajawal';cx.fillStyle='#7fd48a';cx.fillText('وجهتك',wt[0],wt[1]-14)}}
  /* الكواكب والأسماء */
  var best=null,bd=1e9,cy=H*.44,used=[];
  PL.concat(NM).forEach(function(o){if(o.v[2]<-.02)return;var c=pj(o.v);if(!c||c[0]<-60||c[0]>W+60||c[1]<-20||c[1]>H+20)return;
@@ -72,11 +76,11 @@ function loop(){requestAnimationFrame(loop);if($('go').classList.contains('on')|
   cx.font=(o.k===1?'800 17px':'700 15px')+' Tajawal';cx.lineWidth=4;cx.strokeStyle='rgba(5,6,15,.85)';cx.strokeText(o.n,c[0],c[1]-17);cx.fillStyle=o.pl?'#ffe6a8':'#FAF3E6';cx.fillText(o.n,c[0],c[1]-17)});
  var hit=best&&bd<46;cx.lineWidth=3;cx.strokeStyle=hit?'#dca24e':'rgba(250,243,230,.55)';cx.beginPath();cx.arc(W/2,cy,38,0,7);cx.stroke();
  /* سهم للنجم اللي يدوّره */
- if(tgt){var q=pj(tgt.v),dx=dot(tgt.v,X),dy=-dot(tgt.v,Y);if(q&&Math.hypot(q[0]-W/2,q[1]-cy)<46){tgt=null;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}msg('')}else{var a=Math.atan2(dy,dx);cx.save();cx.translate(W/2+Math.cos(a)*78,cy+Math.sin(a)*78);cx.rotate(a);cx.fillStyle='#dca24e';cx.beginPath();cx.moveTo(24,0);cx.lineTo(-13,-17);cx.lineTo(-5,0);cx.lineTo(-13,17);cx.fill();cx.restore();msg('امش مع السهم لين توصل '+tgt.n)}}
- else if(sens&&off===null)msg('خل الجوال مسطّح ثانيتين عشان يعرف الشمال، بعدين ارفعه للسما.');
- else if(sun>-5&&!drg)msg('الحين نهار. هذي أماكن النجوم، وتشوفها إذا أظلم.');else msg('');
+ if(tgt){var q=pj(tgt.v),dx=dot(tgt.v,X),dy=-dot(tgt.v,Y);if(q&&Math.hypot(q[0]-W/2,q[1]-cy)<46){tgt=null;if(wk)wk.got=1;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}msg('')}else{var a=Math.atan2(dy,dx);cx.save();cx.translate(W/2+Math.cos(a)*78,cy+Math.sin(a)*78);cx.rotate(a);cx.fillStyle='#dca24e';cx.beginPath();cx.moveTo(24,0);cx.lineTo(-13,-17);cx.lineTo(-5,0);cx.lineTo(-13,17);cx.fill();cx.restore();msg('امش مع السهم لين توصل '+tgt.n)}}
+ else if(sens&&off===null&&!cal)msg('خل الجوال مسطّح ثانيتين عشان يعرف الشمال، بعدين ارفعه للسما.');
+ else if(cal)msg('');else if(wk&&!wk.s)msg('');else if(sun>-5&&!drg&&!wk)msg('الحين نهار. هذي أماكن النجوم، وتشوفها إذا أظلم.');else msg('');
  show(hit?best:null)}
-var mt='';function msg(t){if(t!==mt){mt=t;$('ms').textContent=t}}
+var mt='';function msg(t){t=t.replace(/\.$/,'');if(t!==mt){mt=t;$('ms').textContent=t}}
 /* سحب السما بالإصبع: يصلح الاتجاه لو الحساس مايل */
 var drg=null;cv.addEventListener('pointerdown',function(e){drg=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',function(e){if(!drg)return;var k=64/W,dx=(e.clientX-drg[0])*k,dy=(e.clientY-drg[1])*k;drg=[e.clientX,e.clientY];if(sens)man-=dx/Math.max(.35,Math.hypot(Z[0],Z[1]));else{yaw-=dx/Math.max(.35,Math.cos(pit*R));pit=Math.max(-15,Math.min(88,pit+dy))}});cv.addEventListener('pointerup',function(){drg=null});cv.addEventListener('pointercancel',function(){drg=null});
 /* قائمة النجوم */
@@ -86,11 +90,54 @@ function list(){var al=PL.concat(NM).sort(function(a,b){return a.k-b.k}),u=al.fi
  $('lb').innerHTML='<h3>طالعة الحين</h3><div class="ls">'+u.map(function(o){return r(o,1)}).join('')+'</div>'+(d.length?'<h3>ما طلعت الحين</h3><div class="ls">'+d.map(function(o){return r(o,0)}).join('')+'</div>':'');
  $('lb').querySelectorAll('button:not([disabled])').forEach(function(b){b.onclick=function(){tgt=al.filter(function(o){return o.n===b.dataset.n})[0];$('ls').classList.remove('on')}})}
 $('fb').onclick=function(){tick();list();$('ls').classList.add('on');$('ls').scrollTop=0};$('lx').onclick=function(){$('ls').classList.remove('on')};
+/* ===== امش على نجم ===== */
+function AD(n){return String(n).replace(/\d/g,function(d){return'٠١٢٣٤٥٦٧٨٩'[d]})}
+function hav(a,b){var k=Math.cos((a.la+b.la)*R/2);return Math.hypot((a.la-b.la)*110574,(a.lo-b.lo)*111320*k)}
+function brg(a,b){return(Math.atan2((b.lo-a.lo)*Math.cos((a.la+b.la)*R/2),b.la-a.la)/R+360)%360}
+function dist(d){return d<950?AD(Math.max(10,Math.round(d/10)*10))+' م':AD(d<9950?(d/1000).toFixed(1).replace('.','٫'):Math.round(d/1000))+' كم'}
+function azm(v){return(Math.atan2(v[0],v[1])/R+360)%360}function alt(v){return Math.asin(Math.max(-1,Math.min(1,v[2])))/R}
+/* + يعني النجم يمين الوجهة */
+function dif(o){return(azm(o.v)-wk.az+540)%360-180}
+function cls(d){var a=Math.abs(d);return a<=35?0:a>=65&&a<=115?1:a>=150?2:3}
+/* نختار ألمع نجم بارتفاع مريح: الأفضل قدامه، بعدين على كتفه، بعدين ورا ظهره */
+function pick(){if(wk.t)wk.az=brg(pos,wk.t);
+ if(sun>-6){wk.s=sun>3&&sun<65?SUN:null;wk.day=1;return}wk.day=0;
+ function ok(o,a,b){var h=alt(o.v);return h>a&&h<b}
+ if(wk.s&&wk.s!==SUN&&ok(wk.s,8,62)&&cls(dif(wk.s))===wk.c&&wk.c<3)return;
+ var best=null,bs=1e9;PL.concat(NM).forEach(function(o){if(o.k>2||o.b==='Mercury'||!ok(o,12,56))return;var d=Math.abs(dif(o)),c=cls(d);if(c===3)return;var s=(c===0?d:c===1?28+Math.abs(d-90):50+180-d)+(o.k-1)*12+Math.abs(alt(o.v)-28)*.3-(o.n==='الجدي'?10:0);if(s<bs){bs=s;best=o}});
+ if(best!==wk.s){wk.s=best;wk.got=0;last='';if(best){tgt=best;wk.c=cls(dif(best))}}}
+function how(o){var d=dif(o),a=Math.abs(d),s=d>0?'يمين':'يسار',n=Math.round(a/10),c=cls(d);
+ if(c===0)return a<6?'خله قدامك وامش عليه':'خله قدامك على '+(d>0?'اليمين':'اليسار')+'، بعيد عن طريقك '+(n<=1?'قبضة يد':n===2?'قبضتين':AD(n)+' قبضات')+' ويدك ممدودة';
+ if(c===1)return'خله على كتفك ال'+s+' وامش';if(c===2)return'خله ورا ظهرك وامش';return a<90?'خله قدامك على ال'+s+' وامش':'خله وراك على ال'+s+' وامش'}
+function card(o){var a,b,k=0;if(cal){a='وجّه الدائرة على '+cal.n;b='طالع السما بعينك، وحط الجوال عليه بالضبط، بعدين اضغط ضبطته';k=1}
+ else{var g=wk.n+(wk.t?' <em>'+dist(hav(pos,wk.t))+'</em>':'');
+  if(!wk.s){a=wk.day?(sun>=65?'الشمس فوق راسك':'النجوم ما بانت'):'ما فيه نجم واضح';b=wk.day?(sun>=65?'ما تنفع للاتجاه الحين، انتظر لين تميل':'اصبر شوي لين يظلم، ونعطيك نجم'):'انتظر نص ساعة ونعطيك غيره'}
+  else if(wk.s===SUN){a='خل الشمس '+({0:Math.abs(dif(SUN))<12?'قدامك':dif(SUN)>0?'قدامك على اليمين':'قدامك على اليسار',1:dif(SUN)>0?'على كتفك اليمين':'على كتفك اليسار',2:'ورا ظهرك',3:(Math.abs(dif(SUN))<90?'قدامك على ':'وراك على ')+(dif(SUN)>0?'اليمين':'اليسار')})[cls(dif(SUN))];b='وامش · '+g+'<br>لا تطالع الشمس بعينك مباشرة'}
+  else{a=wk.s.n;b=how(wk.s)+' · '+g+(wk.got?'<br>النجوم تتحرك، افتح وسمي كل ربع ساعة وتأكد':'')}}
+ var q=a+b+k;if(q===last)return;last=q;$('cn').textContent=a;$('cp').innerHTML=b;$('ck').classList.toggle('on',!!k)}
+function go(n,t,az){wk={n:n,t:t,az:az};cal=null;tick();$('wk').classList.remove('on');$('wb').textContent='وقّف المشي';last=''}
+function stopW(){wk=null;cal=null;tgt=null;last='x';$('ck').classList.remove('on');$('wb').textContent='امش على نجم'}
+function esc(s){return String(s||'').replace(/[<>&"]/g,'')}
+function sheet(){var D=[];function b(n,s,f){D.push(f);return'<button data-i="'+(D.length-1)+'"><span>'+n+'</span><small>'+s+'</small></button>'}
+ var h='<h3>الطرق</h3><div class="ls">'+b('أقرب مسفلت','<i id="w1">نحسبه</i>',function(){W1&&go('أقرب مسفلت',W1)})+b('أقرب ديرة','<i id="w2">نحسبها</i>',function(){W2&&go('أقرب ديرة',W2)})+'</div>',P=[],W1=null,W2=null;
+ try{var tr=JSON.parse(localStorage.getItem('w_trk')||'null');if(tr&&tr.p&&tr.p.length>5)P.push({n:'بداية جرتي',la:tr.p[0].la,lo:tr.p[0].lo})}catch(e){}
+ try{(JSON.parse(localStorage.getItem('w_plc')||'[]')||[]).forEach(function(p){if(isFinite(p.la)&&isFinite(p.lo))P.push({n:esc(p.n)||'مكان محفوظ',la:+p.la,lo:+p.lo})})}catch(e){}
+ P=P.filter(function(p){return hav(pos,p)>30}).sort(function(a,c){return hav(pos,a)-hav(pos,c)}).slice(0,6);
+ if(P.length)h+='<h3>أماكني</h3><div class="ls">'+P.map(function(p){return b(p.n,dist(hav(pos,p)),function(){go(p.n,p)})}).join('')+'</div>';
+ h+='<h3>جهة</h3><div class="ls">'+['شمال','شرق','جنوب','غرب'].map(function(n,i){return b(n,'',function(){go('جهة ال'+n,null,i*90)})}).join('')+'</div>';
+ var up=NM.concat(PL).filter(function(o){return o.k===1&&o.v[2]>.15});
+ if(sun<-6&&sens&&up.length)h+='<h3>البوصلة خربانة؟ اختر نجم تعرفه وتشوفه قدامك</h3><div class="ls">'+up.map(function(o){return b(o.n,'',function(){cal=o;tgt=null;last='';$('wk').classList.remove('on');$('wb').textContent='إلغاء'})}).join('')+'</div>';
+ $('wl').innerHTML=h;$('wl').querySelectorAll('button').forEach(function(x){x.onclick=function(){D[+x.dataset.i]()}});
+ if(window.wNear)wNear(pos).then(function(n){W1=n&&n.paved;W2=n&&n.town;[['w1',W1],['w2',W2]].forEach(function(z){var e=$(z[0]);if(e)e.textContent=z[1]?dist(z[1].d):'ما لقينا'})}).catch(function(){['w1','w2'].forEach(function(i){var e=$(i);if(e)e.textContent='ما قدرنا نحسبه'})})}
+$('wb').onclick=function(){if(wk||cal)return stopW();tick();sheet();$('wk').classList.add('on');$('wk').scrollTop=0};$('wx').onclick=function(){$('wk').classList.remove('on')};
+$('ck').onclick=function(){if(!cal)return;axes();if(off===null)off=0;lock=1;man+=(azm(cal.v)-azm(Z)+540)%360-180;var n=cal.n;stopW();msg('تم، ضبطنا الاتجاه على '+n);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
+/* جاي من تقويم المواسم: يدوّر له النجم على طول */
+function fromCal(){var q=/[#&]s=([^&]+)/.exec(location.hash);if(!q)return;try{q=decodeURIComponent(q[1])}catch(e){return}var o=NM.filter(function(x){return x.n===q||x.s===q})[0];if(!o)return;if(o.v[2]>.05)tgt=o;else{last=o.n;foc=o;hold=Date.now()+9e3;$('cn').textContent=o.n;$('cp').textContent=(o.t?o.t.replace(/\.$/,'')+'، ':'')+'ما هو بالسما الحين، '+rise(o)}}var hold=0;
 /* التشغيل */
-function on(){$('go').classList.remove('on');addEventListener('deviceorientation',ori);try{localStorage.setItem('w_star','1')}catch(e){}setTimeout(function(){if(!sens)msg('اسحب السما بإصبعك عشان تتحرك.')},1500)}
+function on(){$('go').classList.remove('on');fromCal();addEventListener('deviceorientation',ori);try{localStorage.setItem('w_star','1')}catch(e){}setTimeout(function(){if(!sens)msg('اسحب السما بإصبعك عشان تتحرك.')},1500)}
 function ask(cb){var E=window.DeviceOrientationEvent;if(E&&E.requestPermission)E.requestPermission().then(on).catch(cb);else on()}
 $('gb').onclick=function(){ask(on)};
-size();addEventListener('resize',size);tick();setInterval(function(){if(!document.hidden)tick()},4000);loop();
+size();addEventListener('resize',size);tick();setInterval(function(){if(!document.hidden)tick()},4000);setInterval(function(){if(wk&&wk.t&&!document.hidden&&navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){pos={la:p.coords.latitude,lo:p.coords.longitude}},function(){},{enableHighAccuracy:true,maximumAge:5000,timeout:15000})},20000);loop();
 var sn=0;try{sn=localStorage.getItem('w_star')}catch(e){}if(sn)ask(function(){$('go').classList.add('on')});else $('go').classList.add('on');
 })();
 </script>

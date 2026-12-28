@@ -5,3 +5,8 @@ n.innerHTML=T.map(function(t,i){return '<a href="'+t[0]+'"'+(i===c?' aria-curren
 n.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var cur=a.getAttribute('aria-current')&&a.pathname.replace(/index\.html$/,'')===p;if(cur){e.preventDefault();scrollTo({top:0,behavior:'smooth'});return}
  if(c===1&&window.NV){if(NV.rec&&!confirm('الجرة تتسجل الحين. إذا طلعت من القارمن يوقف التسجيل. تطلع؟')){e.preventDefault();return}try{NV.w!==null&&navigator.geolocation.clearWatch(NV.w)}catch(x){}}})}
 if(document.body)add();else document.addEventListener('DOMContentLoaded',add)})();
+/* تقويم المواسم: كل نجم من الطوالع ينفتح بالسما (نجوم البر) */
+(function(){if(!/^\/seasons/.test(location.pathname))return;function f(){document.querySelectorAll('.s .st').forEach(function(e){var m=/^([\s\S]*الطوالع:\s*)([^<(]+)([\s\S]*)$/.exec(e.innerHTML);if(!m||e.querySelector('a'))return;
+ e.innerHTML=m[1]+m[2].split('،').map(function(x){var n=x.trim();return n?'<a href="/stars.html#s='+encodeURIComponent(n)+'" style="color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px">'+n+'</a>':x}).join('، ')+m[3]});
+ var g=document.getElementById('grid');if(g&&!document.getElementById('wSky')){var a=document.createElement('a');a.id='wSky';a.href='/stars.html';a.style.cssText='display:block;margin:0 0 20px;padding:18px 20px;border-radius:22px;background:#10122a;color:#FAF3E6;text-decoration:none;font:500 16px/1.6 Tajawal,sans-serif';a.innerHTML='<b style="display:block;font-size:22px;font-weight:800">شوف نجوم المواسم بالسما</b>ارفع جوالك ونقول لك اسم النجم، ونعلمك تمشي عليه';g.parentNode.insertBefore(a,g)}}
+if(document.readyState!=='loading')f();else document.addEventListener('DOMContentLoaded',f)})();
