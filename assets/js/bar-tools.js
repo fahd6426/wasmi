@@ -146,7 +146,9 @@
     } else h += '<p>ما عندنا موقعك للحين. وافق على إذن الموقع واطلع بمكان مفتوح.</p>';
     h += '<div class="two"><a class="big r" href="tel:911">اتصل 911</a><a class="big r" href="tel:998">الدفاع المدني 998</a></div><div class="two"><a class="big g" href="tel:997">الإسعاف 997</a><a class="big g" href="tel:996">أمن الطرق 996</a></div>'
       + '<p style="margin:12px 0 0">911 بالرياض ومكة والمدينة والشرقية، وباقي المناطق 998. التطبيق ما يبلّغ أحد لحاله، لازم أنت ترسل أو تتصل.</p>';
+    if (window.wLost) h = '<button class="big" id="soL" style="margin:0 0 14px">أنا ضايع، دلني</button>' + h + '<div class="two"><a class="big g" href="tel:0507911999">إنجاد للإنقاذ</a><a class="big g" href="https://wa.me/966507911999">واتساب إنجاد</a></div>';
     show('🆘 طوارئ', h);
+    if (window.wLost) $('soL').onclick = wLost;
     var b = $('soC'); if (b) b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { b.textContent = 'انسخ ✓'; }).catch(function () { prompt('انسخ:', tx); }); };
   }
 
@@ -192,7 +194,7 @@
     var F = { ard: function () { shut(); nvArd(); }, mk: function () { nvMark({ dot: 'arrow', arrow: 'car' }[NV.mk] || 'dot'); shut(); }, vo: function () { nvVoT(); more(); }, off: off, back: back, gx: function () { gpx(); }, loc: function () { nvShareLoc(); }, trk: function () { nvShare(); }, ms: function () { shut(); nvMs(); }, cp: function () { gpsCopy(); }, rs: function () { if (!NV.pts.length) { alert('ما فيه جرة مسجلة.'); return; } if (confirm('تمسح الجرة المسجلة؟')) { gpsReset(); shut(); } } };
     each('.rw', function (b) { b.onclick = function () { F[b.dataset.a](); }; });
   }
-  window.wBar = { places: places, save: save, back: back, sos: sos, more: more, draw: draw };
+  window.wBar = { places: places, save: save, back: back, sos: sos, more: more, draw: draw, show: show, shut: shut };
   if (window.NV && NV.map) draw();
   /* جاي من زر «الخريطة بدون نت» في الخريطة القديمة: افتحها له على طول */
   try { if (sessionStorage.getItem('w_off')) { sessionStorage.removeItem('w_off'); window.wNoAsk = 1; var n0 = 0, tm = setInterval(function () { var q = $('nvAsk'); if (++n0 > 240) return clearInterval(tm); if (window.wOff && window.NV && NV.map && NV.co && !(q && q.classList.contains('on'))) { clearInterval(tm); off(); } }, 500); } } catch (e) {}

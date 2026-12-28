@@ -62,5 +62,16 @@ function route(q) {
   }
   return { sh: pts.map(function (p) { return [p[1] / 1e5, p[0] / 1e5]; }), len: len, s0: st.d, e0: be.d, un: un, t: bc, done: done };
 }
-if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = function (e) { var d = e.data; try { if (d.buf) { load(new Uint8Array(d.buf)); self.postMessage({ id: d.id, ok: 1 }); } else self.postMessage({ id: d.id, r: route(d.q) }); } catch (x) { self.postMessage({ id: d.id, err: String(x && x.message || x) }); } };
-if (typeof module !== 'undefined') module.exports = { load: load, route: route };
+/* أقرب مسفلت، وأقرب أي طريق، وأقرب حي سكني */
+function near(la, lo) {
+  var px = lo * 1e5, py = la * 1e5, k = Math.cos(la * Math.PI / 180), X = G.X, Y = G.Y, A = G.A, B = G.B, LN = G.LN, T = G.T, R = { paved: null, any: null, town: null }, L = { paved: 1e12, any: 1e12, town: 1e12 };
+  for (var i = 0; i < G.M; i++) {
+    var c = T[i] & 7, soft = T[i] & 8 || c >= 5, ax = (X[A[i]] - px) * k, ay = Y[A[i]] - py, r = Math.sqrt(ax * ax + ay * ay) * 1.1132 - LN[i];
+    if (r > L.any && (soft || r > L.paved) && (c !== 3 || r > L.town)) continue;
+    var g = geo(i), bd = 1e12, bp = null; for (var j = 1; j < g.length; j++) { var x0 = (g[j - 1][0] - px) * k, y0 = g[j - 1][1] - py, dx = (g[j][0] - px) * k - x0, dy = g[j][1] - py - y0, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(x0 * dx + y0 * dy) / l)) : 0, d = Math.hypot(x0 + t * dx, y0 + t * dy) * 1.1132; if (d < bd) { bd = d; bp = [(py + y0 + t * dy) / 1e5, (px + (x0 + t * dx) / k) / 1e5]; } }
+    var o = { d: bd, la: bp[0], lo: bp[1] }; if (bd < L.any) { L.any = bd; R.any = o; } if (!soft && c <= 2 && bd < L.paved) { L.paved = bd; R.paved = o; } if (c === 3 && bd < L.town) { L.town = bd; R.town = o; }
+  }
+  return R;
+}
+if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = function (e) { var d = e.data; try { if (d.buf) { load(new Uint8Array(d.buf)); self.postMessage({ id: d.id, ok: 1 }); } else self.postMessage({ id: d.id, r: d.n ? near(d.n[0], d.n[1]) : route(d.q) }); } catch (x) { self.postMessage({ id: d.id, err: String(x && x.message || x) }); } };
+if (typeof module !== 'undefined') module.exports = { load: load, route: route, near: near };

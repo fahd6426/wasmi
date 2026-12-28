@@ -50,7 +50,7 @@
   };
 
   /* ٢) الموقع: دقيق، ويكمّل يسجّل الجرة والشاشة مقفلة */
-  var geo = navigator.geolocation, BG = null, G = P.Geolocation; // الموقع أثناء الاستخدام فقط (بدون خلفية)
+  var geo = navigator.geolocation, BG = P.BackgroundGeolocation, G = P.Geolocation; // بالخلفية وقت التسجيل أو التوجيه بس
   function errOf(e) { var m = (e && e.message) || ''; return { code: (e && e.code === 'NOT_AUTHORIZED') || /denied|permission|authori/i.test(m) ? 1 : 2, message: m }; }
   if (geo && (BG || G)) {
     var W = {}, n = 0;
@@ -111,6 +111,7 @@
     if (!LN) return;
     LN.requestPermissions().then(function (r) {
       if (r.display !== 'granted') return;
+      setTimeout(pushReg, 500);
       return fetch('/seasons-data.js').then(function (x) { return x.text(); }).then(function (t) {
         var S = new Function(t + ';return S')(), now = new Date(), list = [];
         S.forEach(function (s, i) {
@@ -178,6 +179,26 @@
     });
     var last = 0, LV = '3', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
     if (lv !== LV || Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 2300); try { localStorage.setItem('w_ln', Date.now()); localStorage.setItem('w_lnv', LV); } catch (e) {} }
+  }
+
+  /* إشعارات نرسلها حنا بدون تحديث: يسجّل رمز الجهاز بس إذا المستخدم سامح بالإشعارات. الرمز ما فيه اسم ولا موقع */
+  var PN = P.PushNotifications;
+  function pushReg() {
+    if (!PN || window.__TOUR) return;
+    PN.checkPermissions().then(function (r) { if (r.receive === 'granted') PN.register(); }).catch(function () {});
+  }
+  if (PN && !window.__TOUR) {
+    PN.addListener('registration', function (k) {
+      var v = (k && k.value) || '', o = {}; try { o = JSON.parse(localStorage.getItem('w_pt') || '{}'); } catch (e) {}
+      if (!v || (o.v === v && Date.now() - o.at < 20 * 864e5)) return;
+      fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: v, ver: '1.2.1' }) })
+        .then(function (r) { if (r.ok) try { localStorage.setItem('w_pt', JSON.stringify({ v: v, at: Date.now() })); } catch (e) {} }).catch(function () {});
+    });
+    PN.addListener('pushNotificationActionPerformed', function (e) {
+      var u = e && e.notification && e.notification.data && e.notification.data.url;
+      if (typeof u === 'string' && /^\/[^/]/.test(u)) location.href = u;
+    });
+    setTimeout(pushReg, 4000);
   }
 
   /* ٤) روابط wasmii:// تفتح الصفحة داخل التطبيق */
