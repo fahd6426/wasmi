@@ -27,7 +27,8 @@ jobs:
           TO: ${{ inputs.to }}
         run: |
           sudo mkdir -p /mnt/t && sudo chown $USER /mnt/t
-          TMP_=/mnt/t TH=3 FT=2 python sat.py 2>&1 | tee sat.log
+          (while sleep 20; do free -m | sed -n 2p; done) &
+          MALLOC_ARENA_MAX=2 MALLOC_TRIM_THRESHOLD_=100000 TMP_=/mnt/t TH=2 FT=1 python sat.py 2>&1 | tee sat.log
           python -c "
           import json;j=json.load(open('sat/index.json'));print(len(j['cells']));assert len(j['cells'])>120"
           grep -q '^bad 0' sat.log || echo '::warning::فيه بلاطات ناقصة'
