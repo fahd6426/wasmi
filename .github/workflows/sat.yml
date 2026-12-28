@@ -1,0 +1,39 @@
+name: صورة القمر بدون نت
+
+on:
+  workflow_dispatch:
+    inputs:
+      from: { default: "2026-10-15" }
+      to: { default: "2026-12-28" }
+
+permissions:
+  contents: write
+
+concurrency: sat
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy rasterio matplotlib opencv-python-headless pmtiles && df -h / /mnt; nproc; free -g
+      - working-directory: tools/sat
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          sudo mkdir -p /mnt/t && sudo chown $USER /mnt/t
+          TMP_=/mnt/t TH=3 FT=2 python sat.py 2>&1 | tee sat.log
+          python -c "
+          import json;j=json.load(open('sat/index.json'));print(len(j['cells']));assert len(j['cells'])>120"
+          grep -q '^bad 0' sat.log || echo '::warning::فيه بلاطات ناقصة'
+      - name: نشر (فرع sat بدون تاريخ)
+        working-directory: tools/sat/sat
+        run: |
+          git init -q -b sat . && git add . && git -c user.name=wasmi-bot -c user.email=wasmi-bot@users.noreply.github.com commit -qm "صورة القمر"
+          git config http.postBuffer 524288000
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sat
