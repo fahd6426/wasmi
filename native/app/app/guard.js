@@ -53,9 +53,8 @@
       function add(e, a, s, f) { h += row(e, a, s, go.length); go.push(f); }
       if (NV.pts.length > 5) add('↩️', 'رجّعني على جرتي', 'نفس الطريق اللي جيت منه', function () { wBar.back(); });
       if (n.any && n.paved && n.any.d < n.paved.d * .6) add('🛤️', 'أقرب طريق ترابي', km(n.any.d) + ' ' + dname(gpsBrg(m, n.any)), function () { go2(n.any, 'أقرب طريق'); });
-      if (n.paved) add('🛣️', 'أقرب مسفلت', km(n.paved.d) + ' ' + dname(gpsBrg(m, n.paved)), function () { go2(n.paved, 'أقرب مسفلت'); });
+      if (n.paved) add('🛣️', 'أقرب طريق شارع', km(n.paved.d) + ' ' + dname(gpsBrg(m, n.paved)), function () { go2(n.paved, 'أقرب طريق شارع'); });
       if (t) add('🏘️', 'أقرب ديرة: ' + esc(t.n), km(t.d) + ' ' + dname(gpsBrg(m, t)), function () { go2(t, t.n); });
-      add('🔦', 'خلني مكاني وأنادي', 'الشاشة تومض والجوال يصفر عشان يشوفونك', beacon);
       h += '<a class="big" href="' + sms(m) + '">أرسل موقعي برسالة نصية</a><div class="two"><a class="big r" href="tel:911">اتصل 911</a><a class="big r" href="tel:998">الدفاع المدني 998</a></div><div class="two"><a class="big g" href="tel:0507911999">إنجاد للإنقاذ</a><a class="big g" href="https://wa.me/966507911999?text=' + encodeURIComponent('أنا ضايع بالبر، هذا موقعي: https://maps.google.com/?q=' + m.la.toFixed(5) + ',' + m.lo.toFixed(5)) + '">واتساب إنجاد</a></div>'
         + '<p style="margin:12px 0 0">إذا سيارتك معك خلك عندها، تنشاف أسرع من الشخص. وخل وسمي مفتوح، أول ما نلقط شبكة ننبهك</p>';
       wBar.show('أنا ضايع', h);
@@ -80,16 +79,5 @@
     if (m) wBar.show('لقطنا شبكة 📶', '<p>أرسل موقعك الحين قبل تروح</p><a class="big" href="' + sms(m) + '">أرسل موقعي برسالة نصية</a><div class="two"><a class="big r" href="tel:911">اتصل 911</a><a class="big g" href="tel:0507911999">إنجاد للإنقاذ</a></div>');
   }
 
-  /* نداء: وميض نداء الاستغاثة بالشاشة وصفارة */
-  function wav() { var R = 16000, L = R * 2.4 | 0, a = new Uint8Array(44 + L), v = new DataView(a.buffer), w = function (o, s) { for (var i = 0; i < s.length; i++) a[o + i] = s.charCodeAt(i); }; w(0, 'RIFF'); v.setUint32(4, 36 + L, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, L, true); for (var i = 0; i < L; i++) { var t = i / R, q = t % .8; a[44 + i] = 128 + (t < 2.1 && q < .5 ? 120 * Math.sign(Math.sin(6.28318 * (2900 + (q * 20 % 1 > .5 ? 250 : 0)) * t)) : 0); } return URL.createObjectURL(new Blob([a], { type: 'audio/wav' })); }
-  function beacon() {
-    wBar.shut(); var m = me(), d = document.createElement('div'), P = [1, 1, 1, 3, 3, 3, 1, 1, 1], U = 350, seq = [], i = 0, tm, snd = null; P.forEach(function (x) { seq.push([1, x], [0, 1]); }); seq.push([0, 4]);
-    d.id = 'gdB'; d.innerHTML = '<div><b>أحتاج مساعدة</b><span dir="ltr">' + (m ? m.la.toFixed(5) + ', ' + m.lo.toFixed(5) : '') + '</span></div><div class="bt"><button id="gdS">شغّل الصفارة</button><button id="gdX">إغلاق</button></div>'; document.body.appendChild(d);
-    function step() { var q = seq[i++ % seq.length]; d.className = q[0] ? 'l' : ''; tm = setTimeout(step, q[1] * U); } step(); nvWake();
-    $('gdS').onclick = function () { if (snd) { snd.pause(); snd = null; this.textContent = 'شغّل الصفارة'; } else { snd = new Audio(wav()); snd.loop = true; snd.play().catch(function () {}); this.textContent = 'وقّف الصفارة'; } };
-    $('gdX').onclick = function () { clearTimeout(tm); if (snd) snd.pause(); d.remove(); };
-  }
-  var css = document.createElement('style'); css.textContent = '#gdB{position:fixed;inset:0;z-index:100001;background:#000;color:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;font-family:Tajawal,sans-serif;padding:calc(env(safe-area-inset-top) + 60px) 20px calc(env(safe-area-inset-bottom) + 30px)}#gdB.l{background:#fff;color:#000}#gdB b{display:block;font-size:46px;font-weight:800;line-height:1.2}#gdB span{display:block;font-size:30px;font-weight:800;margin-top:14px}#gdB .bt{display:grid;gap:12px;width:100%}#gdB button{height:60px;border:2px solid #888;border-radius:18px;background:#d8342a;color:#fff;font:800 20px Tajawal,sans-serif}#gdB #gdX{background:#333}';
-  document.head.appendChild(css);
   window.wLost = lost; window.wGuardTest = { S: S, fire: fire };
 })();

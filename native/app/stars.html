@@ -119,7 +119,7 @@ function go(n,t,az){wk={n:n,t:t,az:az};cal=null;tick();$('wk').classList.remove(
 function stopW(){wk=null;cal=null;tgt=null;last='x';$('ck').classList.remove('on');$('wb').textContent='امش على نجم'}
 function esc(s){return String(s||'').replace(/[<>&"]/g,'')}
 function sheet(){var D=[];function b(n,s,f){D.push(f);return'<button data-i="'+(D.length-1)+'"><span>'+n+'</span><small>'+s+'</small></button>'}
- var h='<h3>الطرق</h3><div class="ls">'+b('أقرب مسفلت','<i id="w1">نحسبه</i>',function(){W1&&go('أقرب مسفلت',W1)})+b('أقرب ديرة','<i id="w2">نحسبها</i>',function(){W2&&go('أقرب ديرة',W2)})+'</div>',P=[],W1=null,W2=null;
+ var h='<h3>الطرق</h3><div class="ls">'+b('أقرب طريق شارع','<i id="w1">نحسبه</i>',function(){W1&&go('أقرب طريق شارع',W1)})+b('أقرب ديرة','<i id="w2">نحسبها</i>',function(){W2&&go('أقرب ديرة',W2)})+'</div>',P=[],W1=null,W2=null;
  try{var tr=JSON.parse(localStorage.getItem('w_trk')||'null');if(tr&&tr.p&&tr.p.length>5)P.push({n:'بداية جرتي',la:tr.p[0].la,lo:tr.p[0].lo})}catch(e){}
  try{(JSON.parse(localStorage.getItem('w_plc')||'[]')||[]).forEach(function(p){if(isFinite(p.la)&&isFinite(p.lo))P.push({n:esc(p.n)||'مكان محفوظ',la:+p.la,lo:+p.lo})})}catch(e){}
  P=P.filter(function(p){return hav(pos,p)>30}).sort(function(a,c){return hav(pos,a)-hav(pos,c)}).slice(0,6);
