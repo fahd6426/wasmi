@@ -197,9 +197,22 @@
   /* جاي من زر «الخريطة بدون نت» في الخريطة القديمة: افتحها له على طول */
   try { if (sessionStorage.getItem('w_off')) { sessionStorage.removeItem('w_off'); window.wNoAsk = 1; var n0 = 0, tm = setInterval(function () { var q = $('nvAsk'); if (++n0 > 240) return clearInterval(tm); if (window.wOff && window.NV && NV.map && NV.co && !(q && q.classList.contains('on'))) { clearInterval(tm); off(); } }, 500); } } catch (e) {}
   /* التطبيق: أول ما يفتح القارمن نعرض عليه ينزّل خريطة السعودية */
+  /* رسالة القارمن: نصها من data/notice.json بالموقع، فنغيّرها أو نوقفها بدون تحديث للتطبيق. تطلع مرة وحدة لكل رسالة */
+  var ntc = null, ntOk = !window.Capacitor;
+  if (window.Capacitor) fetch('/data/notice.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+    var g = j && j.garmin; if (g && g.on && Date.now() < Date.parse(g.until) && localStorage.getItem('w_ntc') !== String(g.id)) ntc = g;
+  }).catch(function () {}).then(function () { ntOk = true; });
+  function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function notice(g) {
+    show(esc(g.title), (g.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '<button class="big" id="ntK">' + esc(g.ok || 'تمام') + '</button><a class="big g" href="mailto:info@wasmii.com?subject=' + encodeURIComponent('ملاحظة على القارمن') + '">أرسل ملاحظة</a>');
+    try { localStorage.setItem('w_ntc', String(g.id)); } catch (e) {}
+    $('ntK').onclick = shut;
+  }
   if (window.Capacitor) { var n1 = 0, t1 = setInterval(function () {
     if (++n1 > 120) return clearInterval(t1);
     var q = $('nvAsk'); if (n1 < 5 || !window.wOff || !window.NV || !NV.map || NV.tgt || (q && q.classList.contains('on')) || md.classList.contains('on')) return;
+    if (!ntOk && n1 < 12) return;
+    if (ntc) { var g = ntc; ntc = null; notice(g); return; }
     clearInterval(t1);
     try { if (Date.now() < +(localStorage.getItem('w_offLater') || 0)) return; } catch (e) {}
     if (!navigator.onLine) return;
