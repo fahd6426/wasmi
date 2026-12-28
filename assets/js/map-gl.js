@@ -95,11 +95,11 @@
   }
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   function style() {
-    var base = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eadfc8' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 120 } }, { id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-fade-duration': 120 } }];
-    var ls = base.concat(vec(), hyb());
+    var base = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eadfc8' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 120 } }, { id: 'hs', type: 'raster', source: 'hs', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }], tp = [{ id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-fade-duration': 120 } }];
+    var ls = base.concat(vec(), tp, hyb());
     ls.forEach(function (l) { if (l.id !== 'bg') { l.layout = l.layout || {}; l.layout.visibility = 'none'; } });
     ls.push({ id: 'ov', type: 'background', paint: { 'background-opacity': 0 } });
-    return { version: 8, sources: { w: { type: 'vector', tiles: ['wsm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 }, sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 17 }, topo: { type: 'raster', tiles: ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.tile.opentopomap.org/{z}/{x}/{y}.png'; }), tileSize: 256, maxzoom: 16 } }, layers: ls };
+    return { version: 8, sources: { w: { type: 'vector', tiles: ['wsm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 }, sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 17 }, topo: { type: 'raster', tiles: ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.tile.opentopomap.org/{z}/{x}/{y}.png'; }), tileSize: 256, maxzoom: 16 }, hs: { type: 'raster', tiles: ['wsh://{z}/{x}/{y}'], tileSize: 512, minzoom: 4, maxzoom: 10, bounds: [34, 15.9, 56, 32.6] } }, layers: ls };
   }
 
   /* ===== أوامر Leaflet ===== */
@@ -163,7 +163,7 @@
     fitBounds: function (b, o) { this._gest = null; var h = this._el.clientHeight; this.g.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: { top: Math.min(110, h * .22), bottom: 30, left: 30, right: 60 }, maxZoom: o && o.maxZoom ? o.maxZoom - 1 : 18, bearing: this.g.getBearing(), duration: this._rdy ? 500 : 0 }); return this; },
     invalidateSize: function () { this.g.resize(); return this; },
     removeLayer: function (l) { l._rem(this); return this; },
-    _mode: function (k, onv) { var t = this; t._do(function () { var pre = { sat: ['sat', 'h-'], topo: ['topo'], vec: ['v-'] }[k] || []; t.g.getStyle().layers.forEach(function (l) { if (pre.some(function (p) { return l.id === p || p.slice(-1) === '-' && l.id.indexOf(p) === 0; })) t.g.setLayoutProperty(l.id, 'visibility', onv ? 'visible' : 'none'); }); }); }
+    _mode: function (k, onv) { var t = this; t._do(function () { var pre = { sat: ['sat', 'h-'], topo: window.Capacitor ? ['hs', 'v-'].concat(onv ? [] : ['topo']) : ['topo'], vec: ['v-'] }[k] || []; t.g.getStyle().layers.forEach(function (l) { if (k === 'topo' && onv && /^v-(earth|lu)$/.test(l.id)) return; if (pre.some(function (p) { return l.id === p || p.slice(-1) === '-' && l.id.indexOf(p) === 0; })) t.g.setLayoutProperty(l.id, 'visibility', onv ? 'visible' : 'none'); }); }); }
   };
   function base(o) { o._ev = {}; o.on = function (e, f) { on(this, e, f); if (this._hot) this._hot(); return this; }; o.addTo = function (m) { if (m instanceof Grp) { m.addLayer(this); return this; } if (!this._m) { this._m = m; this._add(m); } return this; }; o._rem = function () { if (this._m) { var m = this._m; this._m = null; this._del(m); } }; return o; }
   function Grp(a) { base(this); this.a = []; var t = this; (a || []).forEach(function (l) { t.a.push(l); }); }
@@ -217,6 +217,9 @@
 
   function build() {
     maplibregl.setRTLTextPlugin(A + 'rtl.js', false); maplibregl.addProtocol('wsm', function (q, ac) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); return tile(+a[1], +a[2], +a[3], ac.signal); });
+    /* التضاريس: محفوظة داخل التطبيق وتشتغل بدون نت */
+    var hs; maplibregl.addProtocol('wsh', function (q) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); hs = hs || fetch('/maps/topo.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new pmtiles.PMTiles(new Mem('topo', b)); }).catch(function (e) { hs = null; throw e; });
+      return hs.then(function (p) { return p.getZxy(+a[1], +a[2], +a[3]); }).then(function (r) { if (!r) throw new Error('404'); return { data: new Uint8Array(r.data) }; }); });
     window.L = {
       map: function (id, o) { return new Map(id, o); }, tileLayer: function (u) { return new Tile(u); }, layerGroup: function (a) { return new Grp(a); }, marker: function (p, o) { return new Mk(p, o); }, divIcon: function (o) { return o; },
       polyline: function (p, o) { return new Vec('line', p, o); }, circle: function (p, o) { return new Vec('circle', p, o); }, circleMarker: function (p, o) { return new Vec('dot', p, o); },

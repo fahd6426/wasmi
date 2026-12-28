@@ -35,3 +35,6 @@ body.wnav #wTab{display:none}.in-app body.gpage.wnav{padding-bottom:0}
 .in-app:has(.nvturn.on) #w-off{display:none!important}
 .in-app body.gpage #w-off{top:calc(env(safe-area-inset-top) + 72px)!important;white-space:nowrap}
 .in-app:has(.nvmd.on) #w-off{display:none!important}
+
+/* «خريطة» و«شوارع» صاروا نفس الشي بالمحرك الجديد */
+.glm .nvlay [data-l=osm]{display:none}
