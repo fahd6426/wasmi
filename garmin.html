@@ -261,11 +261,12 @@ function nvTarget(la,lo,n,k,bk){if(!NV.map)return;if(NV.ms){nvMsAdd([la,lo]);ret
 function nvPl6(s){var i=0,la=0,lo=0,o=[];while(i<s.length){var b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);o.push([la/1e6,lo/1e6])}return o}
 function nvRoute(re){var t=NV.tgt;if(!t||!NV.co||t.bk)return;if(re&&Date.now()-(NV._rtT||0)<(window.wRoute?12000:60000))return;NV._rtT=Date.now();
  var me={la:NV.co.latitude,lo:NV.co.longitude},straight=gpsHav(me,t);
- function put(sh,len,s0,e0){var full=[[me.la,me.lo]].concat(sh,[[t.la,t.lo]]);NV.rt={sh:full,len:len+s0+e0,e0:e0};nvPrep(NV.rt);
+ function put(sh,len,s0,e0){/* آخر المشوار بالبر: يلف عن الموية والرطوبة والطعوس */var gq;if(window.wGround){if(e0>300&&(gq=wGround.path({la:sh[sh.length-1][0],lo:sh[sh.length-1][1]},t))){sh=sh.concat(gq.sh.slice(1,-1));len+=gq.len;e0=0}if(s0>300&&(gq=wGround.path(me,{la:sh[0][0],lo:sh[0][1]}))){sh=gq.sh.slice(1,-1).concat(sh);len+=gq.len;s0=0}}
+  var full=[[me.la,me.lo]].concat(sh,[[t.la,t.lo]]);NV.rt={sh:full,len:len+s0+e0,e0:e0};nvPrep(NV.rt);
   NV.rtL.clearLayers();NV.rt.linePass=L.polyline([],{color:'#8d8478',weight:6,opacity:.85}).addTo(NV.rtL);NV.rt.lineRemH=L.polyline(full,{color:'#3a2414',weight:10,opacity:.55}).addTo(NV.rtL);NV.rt.lineRem=L.polyline(full,{color:'#ffc93c',weight:6}).addTo(NV.rtL);
   if(e0>30)L.polyline([sh[sh.length-1],[t.la,t.lo]],{color:'#ffd166',weight:3,dashArray:'4 7'}).addTo(NV.rtL);
   NV.tgLine.setStyle({opacity:0});if(!re&&Date.now()-(NV._ovAt||0)<3000)NV.map.fitBounds(L.latLngBounds(full).pad(.2),{maxZoom:16});nvTgtUpd();nvLw()}
- function none(){if(NV.tgt!==t)return;NV.rt=null;if(NV.tgLine)NV.tgLine.setStyle({opacity:1})}
+ function none(){if(NV.tgt!==t)return;var gp=window.wGround&&wGround.path(me,t);if(gp&&gp.sh.length>2)return put(gp.sh.slice(1,-1),gp.len,0,0);NV.rt=null;if(NV.tgLine)NV.tgLine.setStyle({opacity:1})}
  /* بدون نت: الحساب داخل الجوال. نقبله إذا الطريق فعلاً يقرّبك، وإلا يبقى الخط المستقيم */
  function local(){if(NV.tgt!==t)return;if(!window.wRoute)return none();window.wRoute(me,t,NV.mode).then(function(r){if(NV.tgt!==t)return;if(!r||r.sh.length<2||r.s0+r.e0>straight*.7+60||r.len+r.s0+r.e0>straight*4+3000)return none();put(r.sh,r.len,r.s0,r.e0)}).catch(none)}
  if(window.wRoute&&!navigator.onLine)return local();
@@ -321,7 +322,7 @@ function nvVoUI(){var b=document.getElementById('nvVo');if(b){b.textContent=NV.v
 function nvSys(t){if(!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang)});if(v.length)u.voice=v.find(function(x){return /SA/i.test(x.lang)})||v[0];u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* صوت وسمي المسجّل: ملفات قصيرة داخل التطبيق تشتغل بدون نت، ولو تعذّر الملف نرجع لصوت الجوال */
 var NVA={el:null,id:0,u:{}};
-setTimeout(function(){var l=['go','ar','fj','bt','bj','on','st','lost','net','warn'],i;for(i=100;i<=800;i+=50)l.push('b'+i);for(i=300;i<=900;i+=100)l.push('s'+i);
+setTimeout(function(){var l=['go','ar','fj','bt','bj','on','st','lost','net','warn','wet','dune'],i;for(i=100;i<=800;i+=50)l.push('b'+i);for(i=300;i<=900;i+=100)l.push('s'+i);
  'n s u'.split(' ').forEach(function(a){['r','l'].forEach(function(s){l.push(a+s)})});[1,'1_5',2,3,4,5,6,7,8,9,10,15,20,25,30,40,50].forEach(function(k){l.push('k'+k)});
  (function nx(){var n=l.shift();if(!n)return;fetch('/assets/voice/'+n+'.mp3?v=1').then(function(r){return r.ok?r.blob():null}).then(function(b){if(b)NVA.u[n]=URL.createObjectURL(b)}).catch(function(){}).then(nx)})()},2500);
 function nvPlay(c,t){var a=NVA.el||(NVA.el=new Audio()),id=++NVA.id,q=c.slice();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}

@@ -2,7 +2,7 @@
 import json,sys,re,math,collections
 P=json.load(open(sys.argv[1]));SKIP=re.compile('سبيل|خزان|برادة|ثلاجة|محطة|مشروع|زمزم|بئر رومة|بئر غرس|هداج')
 IN=lambda a,o:16.2<a<32.3 and 34.4<o<55.8
-K={'sinkhole':0,'cave_entrance':0,'mineshaft':0,'adit':0,'water_well':1}
+K={'sinkhole':0,'cave_entrance':3,'mineshaft':4,'adit':4,'water_well':1}   # 2 = جرف
 pts=[]
 def add(k,a,o,n):
     if not IN(a,o) or SKIP.search(n):return
@@ -12,8 +12,8 @@ def add(k,a,o,n):
 G={}
 for p in P:
     if p[0] in K:add(K[p[0]],p[1],p[2],p[3])
-    elif p[0] in('sinkhole_w','water_well_w','mineshaft_w'):
-        a=sum(x[0] for x in p[1])/len(p[1]);o=sum(x[1] for x in p[1])/len(p[1]);add(1 if 'well' in p[0] else 0,a,o,p[2])
+    elif p[0] in('sinkhole_w','water_well_w','mineshaft_w','cave_entrance_w','adit_w'):
+        a=sum(x[0] for x in p[1])/len(p[1]);o=sum(x[1] for x in p[1])/len(p[1]);add(K[p[0][:-2]],a,o,p[2])
 def dp(l,e):
     if len(l)<3:return l
     a,b=l[0],l[-1];c=math.cos(math.radians(a[0]));X=(b[1]-a[1])*c;Y=b[0]-a[0];L=math.hypot(X,Y) or 1e-12;m=0;j=0
