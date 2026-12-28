@@ -1,0 +1,41 @@
+name: حالة الأرض من القمر
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 21 * * *"
+
+permissions:
+  contents: write
+
+concurrency: ground
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy scipy rasterio matplotlib
+      - name: قراية صور سنتينل
+        working-directory: tools/ground
+        run: |
+          mkdir -p out && curl -sfL https://raw.githubusercontent.com/${{ github.repository }}/ground/mask.npz -o out/mask.npz
+          TH=8 python scan.py | tee scan.log
+          python pack.py
+          python - <<'PY'
+          import os,re
+          t=open('scan.log').read();bad=t.count("'<")+t[t.rindex('bad'):].count('(');n=int(re.search(r'tiles \d+ \d+ (\d+)',t)[1]);s=os.path.getsize('out/ground.wsg')
+          print('tiles',n,'bad',bad,'size',s)
+          assert n>230 and bad<25 and s>400000,'النتيجة ناقصة، نخلي القديمة'
+          PY
+      - name: نشر (فرع ground بدون تاريخ)
+        working-directory: tools/ground/out
+        run: |
+          rm -f stp.npz terrain.wsg
+          git init -q -b ground . && git add ground.wsg ground.json mask.npz
+          git -c user.name=wasmi-bot -c user.email=wasmi-bot@users.noreply.github.com commit -qm "حالة الأرض $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ground
