@@ -9,8 +9,14 @@
   function db() { return dbp || (dbp = new Promise(function (ok, no) { var q = indexedDB.open('wasmii-maps', 1); q.onupgradeneeded = function () { q.result.createObjectStore('c'); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; })); }
   function tx(mode, f) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction('c', mode), r = f(t.objectStore('c')); t.oncomplete = function () { ok(r && r.result); }; t.onerror = t.onabort = function () { no(t.error); }; }); }); }
   var idx = null, idxP = null, have = {}, haveP = tx('readonly', function (s) { return s.getAllKeys(); }).then(function (k) { k.forEach(function (x) { have[x] = 1; }); }).catch(function () {});
+  /* عناوين التنزيل تنقرأ من الموقع، فننقل الخرائط لأي سيرفر بدون تحديث للتطبيق */
+  var hsP = null, HK = '';
+  function hosts() {
+    if (!window.Capacitor) return Promise.resolve();
+    return hsP || (hsP = fetch('/data/hosts.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { var ok = /^https:\/\/[\w.-]+\/([\w./-]*\/)?$/; if (ok.test(j.maps)) HOST = j.maps; if (ok.test(j.sat)) SH = j.sat; HK = String(j.k || '').replace(/[^\w.-]/g, ''); }).catch(function () { hsP = null; }));
+  }
   function index() {
-    return idxP || (idxP = fetch(HOST + 'index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { idx = j; try { localStorage.setItem('w_mapi', JSON.stringify(j)); } catch (e) {} return j; })
+    return idxP || (idxP = hosts().then(function () { return fetch(HOST + 'index.json' + (HK ? '?k=' + HK : '')); }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { idx = j; try { localStorage.setItem('w_mapi', JSON.stringify(j)); } catch (e) {} return j; })
       .catch(function () { try { idx = JSON.parse(localStorage.getItem('w_mapi')); } catch (e) {} if (idx) return idx; idxP = null; return window.Capacitor ? fetch('/maps/index.json').then(function (r) { return r.json(); }).then(function (j) { return idx = j; }).catch(function () { return null; }) : null; }));
   }
   function Mem(k, buf) { this.k = k; this.b = buf; }
@@ -23,7 +29,7 @@
       if (!have[k]) return null; return tx('readonly', function (s) { return s.get(k); });
     }).catch(function () { return null; }).then(function (b) {
       if (b) return (b.arrayBuffer ? b.arrayBuffer() : Promise.resolve(b)).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); });
-      var net = function () { return new pmtiles.PMTiles(new pmtiles.FetchSource(HOST + k + '.pmtiles')); };
+      var net = function () { return new pmtiles.PMTiles(new pmtiles.FetchSource(HOST + k + '.pmtiles' + (HK ? '?k=' + HK : ''))); };
       if (k !== 'base' || !window.Capacitor) return net();
       /* بالتطبيق: الخريطة العامة موجودة داخله */
       return fetch('/maps/base.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); }).catch(net);
@@ -41,7 +47,7 @@
   var SH = 'https://raw.githubusercontent.com/fahd6426/wasmi/sat/', AP = !!window.Capacitor, sx = null, sxP = null;
   function sIndex() {
     if (!AP) return Promise.resolve(null);
-    return sxP || (sxP = fetch(SH + 'index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { try { localStorage.setItem('w_sati', JSON.stringify(j)); } catch (e) {} return sx = j; })
+    return sxP || (sxP = hosts().then(function () { return fetch(SH + 'index.json' + (HK ? '?k=' + HK : '')); }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { try { localStorage.setItem('w_sati', JSON.stringify(j)); } catch (e) {} return sx = j; })
       .catch(function () { sxP = null; try { sx = JSON.parse(localStorage.getItem('w_sati')); } catch (e) {} return sx || fetch('/maps/sat.json').then(function (r) { return r.json(); }).then(function (j) { return sx = j; }).catch(function () { return null; }); }));
   }
   function sTile(z, x, y) {
@@ -257,7 +263,7 @@ refresh: function () { var g = this.g; this._do(function () { if (!g.getLayer('o
     sat: function (a) { return sx ? a.filter(function (k) { return k in sx.cells; }).map(function (k) { return 's' + k; }) : []; }, satAt: function (la, lo) { var m = merc(la, lo); return !!have['s' + Math.floor(m[0] * 256) + '_' + Math.floor(m[1] * 256)]; }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
     get: function (list, prog, ctl) { var i = 0, tot = this.size(list) || 1, done = 0;
       function one() { if (ctl && ctl.stop) return Promise.reject('stop'); if (i >= list.length) return Promise.resolve(); var k = list[i++];
-        return fetch(k.charAt(0) === 's' ? SH + k.slice(1) + '.pmtiles?v=' + sx.v : (k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += size1(k); prog(done / tot); return one(); }); }
+        return fetch(k.charAt(0) === 's' ? SH + k.slice(1) + '.pmtiles?v=' + sx.v + (HK ? '&k=' + HK : '') : (k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v + (HK ? '&k=' + HK : '')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += size1(k); prog(done / tot); return one(); }); }
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       return Promise.all([one(), one(), one()]); },
     clear: function () { return tx('readwrite', function (s) { return s.clear(); }).then(function () { have = {}; arch = {}; }); }
