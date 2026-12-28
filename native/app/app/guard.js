@@ -55,6 +55,7 @@
       if (n.any && n.paved && n.any.d < n.paved.d * .6) add('🛤️', 'أقرب طريق ترابي', km(n.any.d) + ' ' + dname(gpsBrg(m, n.any)), function () { go2(n.any, 'أقرب طريق'); });
       if (n.paved) add('🛣️', 'أقرب طريق شارع', km(n.paved.d) + ' ' + dname(gpsBrg(m, n.paved)), function () { go2(n.paved, 'أقرب طريق شارع'); });
       if (t) add('🏘️', 'أقرب ديرة: ' + esc(t.n), km(t.d) + ' ' + dname(gpsBrg(m, t)), function () { go2(t, t.n); });
+      if (window.wSaw) add('📻', 'صوّت لأهل اللاسلكي', 'يوصل مكانك لأي أحد على قناتك وعنده وسمي', function () { wSaw.open(2); });
       h += '<a class="big" href="' + sms(m) + '">أرسل موقعي برسالة نصية</a><div class="two"><a class="big r" href="tel:911">اتصل 911</a><a class="big r" href="tel:998">الدفاع المدني 998</a></div><div class="two"><a class="big g" href="tel:0507911999">إنجاد للإنقاذ</a><a class="big g" href="https://wa.me/966507911999?text=' + encodeURIComponent('أنا ضايع بالبر، هذا موقعي: https://maps.google.com/?q=' + m.la.toFixed(5) + ',' + m.lo.toFixed(5)) + '">واتساب إنجاد</a></div>'
         + '<p style="margin:12px 0 0">إذا سيارتك معك خلك عندها، تنشاف أسرع من الشخص. وخل وسمي مفتوح، أول ما نلقط شبكة ننبهك</p>';
       wBar.show('أنا ضايع', h);
