@@ -25,9 +25,13 @@ def items(d,cc,bb):
         if hit(x['bbox']):t[x['id'].split('_')[1]].append(x)
     return t
 nod=lambda x:x['properties'].get('s2:nodata_pixel_percentage',0)
-def order(L):   # أول وحدة: كاملة وصافية، والباقي تعبّي النواقص
-    L=sorted(L,key=lambda x:x['properties']['eo:cloud_cover']*3+nod(x));o=[L[0]];orb=lambda x:x['id'].split('_')[2]
-    r=sorted(L[1:],key=lambda x:x['properties']['eo:cloud_cover']*3+nod(x)*.4);return (o+r)[:7]
+def order(L):   # أول وحدة: كاملة وصافية، بعدها أصفى صورة من كل مسار للقمر، والباقي تعبّي النواقص
+    import datetime as dt
+    ob=lambda x:dt.date.fromisoformat(x['properties']['datetime'][:10]).toordinal()%5
+    L=sorted(L,key=lambda x:x['properties']['eo:cloud_cover']*3+nod(x));o=[L[0]];r=sorted(L[1:],key=lambda x:x['properties']['eo:cloud_cover']*3+nod(x)*.3);s={ob(L[0])};a=[]
+    for x in r:
+        if ob(x) not in s:s.add(ob(x));a.append(x)
+    return (o+a+[x for x in r if x not in a])[:9]
 def rd(x,n,N,rs=RS.average):
     for k in range(5):
         try:
@@ -108,7 +112,7 @@ def finish(c):
     os.remove(f'{TMP}/{c[0]}_{c[1]}.dat')
 def main():
     only=sys.argv[1].split(',') if len(sys.argv)>1 else None;t0=time.time()
-    bb=[[45,24,48.5,27]] if only else [[lo,la,lo+2,la+2] for lo in range(34,56,2) for la in range(16,33,2) if hit((lo,la,lo+2,la+2))]
+    bb=[json.loads(os.environ.get('BB','[45,24,48.5,27]'))] if only else [[lo,la,lo+2,la+2] for lo in range(34,56,2) for la in range(16,33,2) if hit((lo,la,lo+2,la+2))]
     t=items(f'{A0}T00:00:00Z/{A1}T23:59:59Z',12,bb)
     weak=[k for k,v in t.items() if min(x['properties']['eo:cloud_cover']*2+nod(x) for x in v)>25]
     if not only:
@@ -129,7 +133,7 @@ def main():
     for (a,b),v in pr.items():
         if len(v)<6:continue
         w=min(len(v),60)**.5;r=np.zeros(n);r[id_[a]]=w;r[id_[b]]=-w;A.append(r);B.append(-np.median(v,0)*w)
-    A+=list(np.eye(n)*.8);B+=[np.zeros(3)]*n;Gn=np.exp(np.clip(np.linalg.lstsq(np.array(A),np.array(B),rcond=None)[0],-.3,.3));print('gain',Gn.min(0),Gn.max(0),round(time.time()-t0),flush=True)
+    A+=list(np.eye(n)*.8);B+=[np.zeros(3)]*n;Gn=np.exp(np.clip(np.linalg.lstsq(np.array(A),np.array(B),rcond=None)[0],-.3,.3));LW.clear();ix.clear();pr.clear();A=B=None;import gc,ctypes;gc.collect();ctypes.CDLL('libc.so.6').malloc_trim(0);print('gain',Gn.min(0),Gn.max(0),round(time.time()-t0),flush=True)
     CL={k:cells([min(x['bbox'][i] for x in R[k]) if i<2 else max(x['bbox'][i] for x in R[k]) for i in range(4)]) for k in K};left=collections.Counter(c for k in K for c in CL[k]);lk=threading.Lock();bad=[]
     fin=cf.ThreadPoolExecutor(int(os.environ.get('FT','2')));fs=[]
     def one(k):
@@ -148,10 +152,18 @@ def main():
             if i%10==0:print(i,K[i],round(time.time()-t0),'s',flush=True)
     fin.shutdown();[f.result() for f in fs];print('bad',len(bad),bad[:20])
     # العامة: ٤-٩
-    C={tuple(map(int,f[:-4].split('_'))):np.load(f'{TMP}/{f}') for f in os.listdir(TMP) if f.endswith('.npz')};x0,x1=min(c[0] for c in C)//16*16,max(c[0] for c in C)//16*16+16;y0,y1=min(c[1] for c in C)//16*16,max(c[1] for c in C)//16*16+16
-    im=np.empty(((y1-y0)*1024,(x1-x0)*1024,3),'u1');im[:]=BG;al=np.zeros(im.shape[:2],'u1')
-    for c,z in C.items():a,b=(c[1]-y0)*1024,(c[0]-x0)*1024;im[a:a+1024,b:b+1024]=z['im'];al[a:a+1024,b:b+1024]=z['al']
-    T={};z=9;X0,Y0=x0*2,y0*2
+    T={};C={}
+    for f in sorted(os.listdir(TMP)):
+        if not f.endswith('.npz'):continue
+        c=tuple(map(int,f[:-4].split('_')));z=np.load(f'{TMP}/{f}');m,a=z['im'],z['al']
+        for i in(0,1):
+            for j in(0,1):
+                if a[j*512:j*512+512,i*512:i*512+512].any():T[zxy_to_tileid(9,c[0]*2+i,c[1]*2+j)]=enc(m[j*512:j*512+512,i*512:i*512+512])
+        C[c]=(cv2.resize(m,(512,512),interpolation=cv2.INTER_AREA),cv2.resize(a.astype('u1'),(512,512),interpolation=cv2.INTER_NEAREST))
+    x0,x1=min(c[0] for c in C)//16*16,max(c[0] for c in C)//16*16+16;y0,y1=min(c[1] for c in C)//16*16,max(c[1] for c in C)//16*16+16
+    im=np.empty(((y1-y0)*512,(x1-x0)*512,3),'u1');im[:]=BG;al=np.zeros(im.shape[:2],'u1')
+    for c,(m,a) in C.items():v,b=(c[1]-y0)*512,(c[0]-x0)*512;im[v:v+512,b:b+512]=m;al[v:v+512,b:b+512]=a*255
+    C=None;z=8;X0,Y0=x0,y0
     while z>=4:
         for j in range(im.shape[0]//512):
             for i in range(im.shape[1]//512):
