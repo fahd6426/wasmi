@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="/assets/ml/fonts.css"></head>
 <body class="ap">
 <main class="in"><div class="hd"><img src="/app/logo.svg" alt="وسمي"><button class="rb" id="bl" aria-label="الإشعارات"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></button></div>
+<div id="nt" hidden><button id="ntx" aria-label="إغلاق">✕</button><b id="ntt"></b><p id="ntp"></p></div>
 <a class="hero" href="/seasons.html"><img class="im" id="hi" src="/assets/v2/h_places_p.webp" alt=""><span class="sh"></span><span class="tx" style="display:block"><small>الموسم الحين</small><h1 id="hn">&nbsp;</h1><span class="rw2"><span id="hd"></span><span id="hl"></span></span><span class="pr" style="display:block"><i id="hp" style="width:0"></i></span></span></a>
 <a class="gb" href="/garmin.html"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.500"/><path d="M15.800 8.200l-2.200 5.400-5.400 2.200 2.200-5.400z"/></svg><span><b>افتح القارمن</b><em>يشتغل بدون نت</em></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg></a>
 <div class="g2"><a class="cd b" href="/camera.html"><img class="im" src="/assets/v2/macro.webp" alt="" style="object-position:50% 50%"><span class="sh"></span><b>كاشف الفقع</b></a><a class="cd b" href="/green.html"><img class="im" src="/assets/v2/h_green_p.webp" alt="" style="object-position:60% 72%"><span class="sh"></span><b>وسمت أرضك؟</b></a></div></main>
@@ -10,6 +11,8 @@
 (function(){var $=function(i){return document.getElementById(i)},IM={'المربعانية':'h_mw_p','الشبط':'h_fire_p','العقارب':'h_green_p','الحميمين':'h_green_p','الوسم':'h_rules_p'};
 function go(){var x=seasonNow(),c=S[x.cur],n=S[x.nx];$('hn').textContent=c.n;$('hd').textContent='اليوم '+AR(x.day)+' من '+AR(x.len);$('hl').textContent='باقي على '+n.n+' '+(x.left===1?'يوم':x.left===2?'يومين':AR(x.left)+' '+daysWord(x.left));$('hp').style.width=Math.round(x.day/x.len*100)+'%';var s='/assets/v2/'+(IM[c.n]||'h_places_p')+'.webp';if($('hi').getAttribute('src')!==s)$('hi').src=s}
 go();document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
+/* رسالة الرئيسية: نصها من data/notice.json بالموقع */
+fetch('/data/notice.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){var g=j&&j.home,k='w_nth';if(!g||!g.on||!(Date.now()<Date.parse(g.until))||localStorage.getItem(k)===String(g.id))return;$('ntt').textContent=g.title||'';$('ntp').textContent=(g.lines||[]).join(' ');$('nt').hidden=false;$('ntx').onclick=function(){$('nt').hidden=true;try{localStorage.setItem(k,String(g.id))}catch(e){}}}).catch(function(){});
 $('bl').onclick=function(){location.href='/notif.html'};})();
 </script>
 </body></html>

@@ -39,3 +39,6 @@ body.wt:not(.gpage){padding-bottom:var(--tab)!important}
 html.in-app #bk{position:absolute!important}
 html.in-app:has(#bk) body::before{content:"";position:fixed;top:0;right:0;left:0;height:calc(env(safe-area-inset-top) + 14px);z-index:50;pointer-events:none;background:linear-gradient(rgba(21,11,6,.92) 55%,rgba(21,11,6,0))}
 #ok{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.6);display:none;align-items:flex-end}#ok.on{display:flex}#ok>div{width:100%;background:#1c1009;border-radius:28px 28px 0 0;padding:26px 24px calc(env(safe-area-inset-bottom) + 22px)}#ok h2{margin:0;font-size:26px;font-weight:800;color:#FAF3E6}#ok p{margin:6px 0 4px;font-size:18px;line-height:1.6;color:#efe2cc}#ok .no{width:100%;min-height:52px;border:0;background:none;color:#cbb79d;font-size:18px;font-weight:700}
+
+/* رسالة الرئيسية */
+#nt{position:relative;background:#2a190e;border:1px solid rgba(223,162,77,.45);border-radius:20px;padding:15px 18px 12px 52px;margin:0 0 14px}#nt[hidden]{display:none}#nt b{display:block;font-size:18px;line-height:1.35;color:#F2B95C}#nt p{margin:3px 0 0;font-size:15.5px;line-height:1.55;color:#e6d6bd}#ntx{position:absolute;left:6px;top:6px;width:44px;height:44px;border:0;background:none;color:#cbb797;font-size:17px}
