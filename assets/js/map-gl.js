@@ -37,6 +37,23 @@
     });
   }
 
+  /* ===== صور القمر بدون نت (سنتينل-٢، صنعناها حنا): العامة داخل التطبيق والتفصيل ينزل مع المنطقة ===== */
+  var SH = 'https://raw.githubusercontent.com/fahd6426/wasmi/sat/', AP = !!window.Capacitor, sx = null, sxP = null;
+  function sIndex() {
+    if (!AP) return Promise.resolve(null);
+    return sxP || (sxP = fetch(SH + 'index.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { try { localStorage.setItem('w_sati', JSON.stringify(j)); } catch (e) {} return sx = j; })
+      .catch(function () { sxP = null; try { sx = JSON.parse(localStorage.getItem('w_sati')); } catch (e) {} return sx || fetch('/maps/sat.json').then(function (r) { return r.json(); }).then(function (j) { return sx = j; }).catch(function () { return null; }); }));
+  }
+  function sTile(z, x, y) {
+    var k = z <= 9 ? 'sbase' : 's' + (x >> (z - 8)) + '_' + (y >> (z - 8));
+    return haveP.then(function () {
+      if (arch[k]) return arch[k];
+      if (k === 'sbase') return arch[k] = fetch('/maps/sat.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); }).catch(function (e) { delete arch[k]; throw e; });
+      if (!have[k]) throw new Error('none');
+      return arch[k] = tx('readonly', function (s) { return s.get(k); }).then(function (b) { return b.arrayBuffer ? b.arrayBuffer() : b; }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); });
+    }).then(function (p) { return p.getZxy(z, x, y); }).then(function (r) { if (!r) throw new Error('none'); return { data: new Uint8Array(r.data) }; });
+  }
+
   /* ===== شكل الخريطة ===== */
   var AR = ['coalesce', ['get', 'name:ar'], ['get', 'name']], F = ['Tajawal Medium', 'Tajawal'], FB = ['Tajawal Bold', 'Tajawal'];
   function K() { return ['match', ['get', 'kind'], Array.prototype.slice.call(arguments), true, false]; }
@@ -95,11 +112,11 @@
   }
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   function style() {
-    var base = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eadfc8' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 120 } }, { id: 'hs', type: 'raster', source: 'hs', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }], tp = [{ id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-fade-duration': 120 } }];
+    var base = [{ id: 'bg', type: 'background', paint: { 'background-color': '#eadfc8' } }, { id: 'os', type: 'raster', source: 'os', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-fade-duration': 120 } }, { id: 'hs', type: 'raster', source: 'hs', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }], tp = [{ id: 'topo', type: 'raster', source: 'topo', paint: { 'raster-fade-duration': 120 } }];
     var ls = base.concat(vec(), tp, hyb());
     ls.forEach(function (l) { if (l.id !== 'bg') { l.layout = l.layout || {}; l.layout.visibility = 'none'; } });
     ls.push({ id: 'ov', type: 'background', paint: { 'background-opacity': 0 } });
-    return { version: 8, sources: { w: { type: 'vector', tiles: ['wsm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 }, sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 17 }, topo: { type: 'raster', tiles: ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.tile.opentopomap.org/{z}/{x}/{y}.png'; }), tileSize: 256, maxzoom: 16 }, hs: { type: 'raster', tiles: ['wsh://{z}/{x}/{y}'], tileSize: 512, minzoom: 4, maxzoom: 10, bounds: [34, 15.9, 56, 32.6] } }, layers: ls };
+    return { version: 8, sources: { w: { type: 'vector', tiles: ['wsm://{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 }, sat: { type: 'raster', tiles: [ESRI], tileSize: 256, maxzoom: 17 }, topo: { type: 'raster', tiles: ['a', 'b', 'c'].map(function (s) { return 'https://' + s + '.tile.opentopomap.org/{z}/{x}/{y}.png'; }), tileSize: 256, maxzoom: 16 }, os: { type: 'raster', tiles: ['wso://{z}/{x}/{y}'], tileSize: 512, minzoom: 4, maxzoom: 12, bounds: [34, 15.9, 56, 32.6] }, hs: { type: 'raster', tiles: ['wsh://{z}/{x}/{y}'], tileSize: 512, minzoom: 4, maxzoom: 10, bounds: [34, 15.9, 56, 32.6] } }, layers: ls };
   }
 
   /* ===== أوامر Leaflet ===== */
@@ -128,7 +145,7 @@
     var g = t.g = new maplibregl.Map({ container: inn, style: style(), center: [43.97, 26.3], zoom: 5, minZoom: 3, maxZoom: 19, maxPitch: 0, pitchWithRotate: false, touchPitch: false, attributionControl: false, fadeDuration: 150, renderWorldCopies: false, maxTileCacheSize: 120,
       transformCameraUpdate: function (n) { var a = t._gest; if (!a) return {}; var c = centerFor(a.ll, a.off, n.zoom, n.bearing); return { center: new maplibregl.LngLat(c.lng, c.lat) }; } });
     ['bottom', 'top'].forEach(function (v) { ['left', 'right'].forEach(function (h) { var d = document.createElement('div'); d.className = 'leaflet-' + v + ' leaflet-' + h; el.appendChild(d); }); });
-    var at = document.createElement('div'); at.className = 'leaflet-control-attribution'; at.textContent = '© OpenStreetMap · Esri'; el.querySelector('.leaflet-bottom.leaflet-right').appendChild(at);
+    var at = document.createElement('div'); at.className = 'leaflet-control-attribution'; at.textContent = '© OpenStreetMap · Esri' + (AP ? ' · Copernicus' : ''); el.querySelector('.leaflet-bottom.leaflet-right').appendChild(at);
     function touch() { var a = t._pinchAnchor && t._pinchAnchor(); t._gest = null; if (a) { var p = g.project([a.lng, a.lat]), s = t.getSize(); t._gest = { ll: a, off: { x: p.x - s.x / 2, y: p.y - s.y / 2 } }; } }
     var tn = 0;
     inn.addEventListener('touchstart', function (e) { tn = e.touches.length; if (tn > 1) touch(); else t._gest = null; }, { capture: true, passive: true });
@@ -162,8 +179,10 @@
     setZoomAround: function (a, z) { a = ll(a); var s = this.getSize(), p = this.latLngToContainerPoint(a); this._gest = { ll: a, off: { x: p.x - s.x / 2, y: p.y - s.y / 2 } }; this.g.easeTo({ zoom: z - 1, duration: 300 }); return this; },
     fitBounds: function (b, o) { this._gest = null; var h = this._el.clientHeight; this.g.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: { top: Math.min(110, h * .22), bottom: 30, left: 30, right: 60 }, maxZoom: o && o.maxZoom ? o.maxZoom - 1 : 18, bearing: this.g.getBearing(), duration: this._rdy ? 500 : 0 }); return this; },
     invalidateSize: function () { this.g.resize(); return this; },
+    /* بعد التنزيل: اطلب البلاطات اللي ما كانت موجودة */
+refresh: function () { var g = this.g; this._do(function () { if (!g.getLayer('os')) return; var st = g.getStyle(), l = st.layers.filter(function (x) { return x.id === 'os'; })[0], s = st.sources.os; g.removeLayer('os'); g.removeSource('os'); g.addSource('os', s); g.addLayer(l, 'sat'); }); return this; },
     removeLayer: function (l) { l._rem(this); return this; },
-    _mode: function (k, onv) { var t = this; t._do(function () { var pre = { sat: ['sat', 'h-'], topo: window.Capacitor ? ['hs', 'v-'].concat(onv ? [] : ['topo']) : ['topo'], vec: ['v-'] }[k] || []; t.g.getStyle().layers.forEach(function (l) { if (k === 'topo' && onv && /^v-(earth|lu)$/.test(l.id)) return; if (pre.some(function (p) { return l.id === p || p.slice(-1) === '-' && l.id.indexOf(p) === 0; })) t.g.setLayoutProperty(l.id, 'visibility', onv ? 'visible' : 'none'); }); }); }
+    _mode: function (k, onv) { var t = this; t._do(function () { var pre = { sat: AP ? ['os', 'h-'].concat(navigator.onLine || !onv ? ['sat'] : []) : ['sat', 'h-'], topo: window.Capacitor ? ['hs', 'v-'].concat(onv ? [] : ['topo']) : ['topo'], vec: ['v-'] }[k] || []; t.g.getStyle().layers.forEach(function (l) { if (k === 'topo' && onv && /^v-(earth|lu)$/.test(l.id)) return; if (pre.some(function (p) { return l.id === p || p.slice(-1) === '-' && l.id.indexOf(p) === 0; })) t.g.setLayoutProperty(l.id, 'visibility', onv ? 'visible' : 'none'); }); }); }
   };
   function base(o) { o._ev = {}; o.on = function (e, f) { on(this, e, f); if (this._hot) this._hot(); return this; }; o.addTo = function (m) { if (m instanceof Grp) { m.addLayer(this); return this; } if (!this._m) { this._m = m; this._add(m); } return this; }; o._rem = function () { if (this._m) { var m = this._m; this._m = null; this._del(m); } }; return o; }
   function Grp(a) { base(this); this.a = []; var t = this; (a || []).forEach(function (l) { t.a.push(l); }); }
@@ -218,6 +237,7 @@
   function build() {
     maplibregl.setRTLTextPlugin(A + 'rtl.js', false); maplibregl.addProtocol('wsm', function (q, ac) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); return tile(+a[1], +a[2], +a[3], ac.signal); });
     /* التضاريس: محفوظة داخل التطبيق وتشتغل بدون نت */
+    maplibregl.addProtocol('wso', function (q) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); return sTile(+a[1], +a[2], +a[3]); });
     var hs; maplibregl.addProtocol('wsh', function (q) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); hs = hs || fetch('/maps/topo.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new pmtiles.PMTiles(new Mem('topo', b)); }).catch(function (e) { hs = null; throw e; });
       return hs.then(function (p) { return p.getZxy(+a[1], +a[2], +a[3]); }).then(function (r) { if (!r) throw new Error('404'); return { data: new Uint8Array(r.data) }; }); });
     window.L = {
@@ -229,12 +249,15 @@
   }
   /* ===== التنزيل بدون نت ===== */
   function cellsIn(s, w, n, e) { var a = merc(n, w), b = merc(s, e), o = [], x, y; for (x = Math.floor(a[0] * 256); x <= Math.floor(b[0] * 256); x++) for (y = Math.floor(a[1] * 256); y <= Math.floor(b[1] * 256); y++) if (idx && x + '_' + y in idx.cells) o.push(x + '_' + y); return o; }
+  function size1(k) { return (k.charAt(0) === 's' ? sx && sx.cells[k.slice(1)] : idx && idx.cells[k]) || 0; }
   window.wOff = {
-    ready: function () { return Promise.all([haveP, index()]).then(function () { return !!idx; }); }, cellsIn: cellsIn, all: function () { return Object.keys(idx.cells); }, has: function (k) { return !!have[k]; },
-    list: function () { return Object.keys(have); }, size: function (a) { return a.reduce(function (s, k) { return s + (idx && idx.cells[k] || 0); }, 0); }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
+    ready: function () { return Promise.all([haveP, index(), sIndex()]).then(function () { return !!idx; }); }, cellsIn: cellsIn, all: function () { return Object.keys(idx.cells); }, has: function (k) { return !!have[k]; },
+    list: function () { return Object.keys(have); }, size: function (a) { return a.reduce(function (s, k) { return s + size1(k); }, 0); },
+    /* صور القمر لنفس المناطق */
+    sat: function (a) { return sx ? a.filter(function (k) { return k in sx.cells; }).map(function (k) { return 's' + k; }) : []; }, satAt: function (la, lo) { var m = merc(la, lo); return !!have['s' + Math.floor(m[0] * 256) + '_' + Math.floor(m[1] * 256)]; }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
     get: function (list, prog, ctl) { var i = 0, tot = this.size(list) || 1, done = 0;
       function one() { if (ctl && ctl.stop) return Promise.reject('stop'); if (i >= list.length) return Promise.resolve(); var k = list[i++];
-        return fetch((k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += idx.cells[k] || 0; prog(done / tot); return one(); }); }
+        return fetch(k.charAt(0) === 's' ? SH + k.slice(1) + '.pmtiles?v=' + sx.v : (k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += size1(k); prog(done / tot); return one(); }); }
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       return Promise.all([one(), one(), one()]); },
     clear: function () { return tx('readwrite', function (s) { return s.clear(); }).then(function () { have = {}; arch = {}; }); }

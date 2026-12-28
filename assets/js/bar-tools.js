@@ -164,13 +164,15 @@
       if (m) o.push(['📍', 'حول موقعي', 'تقريباً ١٥٠ كم من كل جهة', wOff.cellsIn(m.la - 1.35, m.lo - 1.5, m.la + 1.35, m.lo + 1.5)]);
       if (!big) o.push(['🗺️', 'المنطقة اللي على الشاشة', 'حرّك الخريطة لوجهتك وارجع هنا', wOff.cellsIn(b.getSouth(), b.getWest(), b.getNorth(), b.getEast())]);
       o.push(['🇸🇦', 'السعودية كاملة', 'يفضّل على الواي فاي', wOff.all()]);
-      var h = '<p>نزّل المنطقة وأنت على النت، وبعدها الخريطة والطرق الترابية وأسماء المعالم تشتغل بدون شبكة.</p>' + o.map(function (r, i) {
+      var ap = !!window.Capacitor, st = ap && wOff.sat(wOff.all()).length, on = st && localStorage.getItem('w_ofs') !== '0'; if (on) o.forEach(function (r) { r[3] = r[3].concat(wOff.sat(r[3])); });
+      var h = '<p>نزّل المنطقة وأنت على النت، وبعدها الخريطة والطرق الترابية وأسماء المعالم تشتغل بدون شبكة.</p>' + (st ? '<button class="rw" id="ofI" role="switch" aria-checked="' + !!on + '"><span class="e">🛰️</span><span class="tt"><b>مع صور القمر الصناعي</b><small>تشوف الطعوس والشعبان والفياض</small></span><b style="flex:none;color:' + (on ? '#7fdc8c' : '#a9957c') + '">' + (on ? 'شغال ✓' : 'موقف') + '</b></button>' : '') + o.map(function (r, i) {
         var n = wOff.need(r[3]), s = wOff.size(n); return '<div class="rw"><span class="e">' + r[0] + '</span><span class="tt"><b>' + r[1] + '</b><small>' + r[2] + '</small></span>' + (n.length ? '<button class="go" data-i="' + i + '">نزّل ' + mb(s) + ' ميقا</button>' : '<b style="flex:none;color:#7fdc8c">موجودة ✓</b>') + '</div>';
       }).join('');
       var l = wOff.list(); if (l.length) h += '<p style="margin:14px 0 0">عندك الحين ' + mb(wOff.size(l)) + ' ميقا محفوظة.</p><button class="big g" id="ofD">احذف الخرائط المحفوظة</button>';
-      h += '<p style="margin:12px 0 0;font-size:13.5px">' + (window.wRoute ? 'صور القمر الصناعي تحتاج نت. وحساب الطريق يشتغل بدون نت.' : 'القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.') + '</p>';
+      h += '<p style="margin:12px 0 0;font-size:13.5px">' + (window.wRoute ? 'حساب الطريق والتضاريس موجودة داخل التطبيق وتشتغل بدون نت.' : 'القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.') + '</p>';
       show('الخريطة بدون نت', h);
       each('.go', function (x) { x.onclick = function () { load(o[+x.dataset.i]); }; });
+      if ($('ofI')) $('ofI').onclick = function () { localStorage.setItem('w_ofs', on ? '0' : '1'); off(); };
       if ($('ofD')) $('ofD').onclick = function () { if (confirm('تحذف كل الخرائط المحفوظة؟')) wOff.clear().then(off); };
     });
   }
@@ -179,7 +181,7 @@
     show('ننزّل: ' + r[1], '<div style="height:14px;border-radius:9px;background:rgba(250,243,230,.12);overflow:hidden"><i id="ofB" style="display:block;height:100%;width:0;background:#dca24e;transition:width .3s"></i></div><p id="ofT" style="margin:12px 0 0">٠٪ · خل ' + (window.Capacitor ? 'التطبيق مفتوح' : 'الصفحة مفتوحة') + ' لين يخلص</p><button class="big g" id="ofX">وقّف</button>');
     $('ofX').onclick = function () { ctl.stop = 1; off(); };
     wOff.get(n, function (f) { if ($('ofB')) { $('ofB').style.width = Math.round(f * 100) + '%'; $('ofT').textContent = A(Math.round(f * 100)) + '٪ · خل ' + (window.Capacitor ? 'التطبيق مفتوح' : 'الصفحة مفتوحة') + ' لين يخلص'; } }, ctl)
-      .then(function () { names(r[3]); if (!ctl.stop && $('ofB')) { show('تم ✓', '<p>' + r[1] + ' محفوظة على جوالك وتشتغل بدون نت.</p><button class="big" id="ofK">تمام</button>'); $('ofK').onclick = shut; } })
+      .then(function () { names(r[3].filter(function (k) { return k.charAt(0) !== 's'; })); if (NV.map.refresh) NV.map.refresh(); if (window.nvNet) nvNet(); if (!ctl.stop && $('ofB')) { show('تم ✓', '<p>' + r[1] + ' محفوظة على جوالك وتشتغل بدون نت.</p><button class="big" id="ofK">تمام</button>'); $('ofK').onclick = shut; } })
       .catch(function (e) { if (e === 'stop' || !$('ofB')) return; ctl.stop = 1; show('وقف التنزيل', '<p>انقطع النت أو ما فيه مساحة كافية. اللي نزل محفوظ، وتقدر تكمّل من نفس المكان.</p><button class="big" id="ofK">كمّل</button>'); $('ofK').onclick = function () { load(r); }; });
   }
   /* أسماء المعالم لنفس المنطقة */
@@ -221,9 +223,9 @@
     wOff.ready().then(function (ok) {
       if (!ok || wOff.list().some(function (k) { return k !== 'base'; })) return;
       var all = wOff.all();
-      show('القارمن بدون نت', '<p>نزّل خريطة السعودية مرة وحدة، وتشتغل معك بالبر بدون شبكة: الطرق الترابية والشعبان وأسماء المعالم.</p><button class="big" id="ofA">نزّل السعودية كاملة · ' + mb(wOff.size(wOff.need(all))) + ' ميقا</button><button class="big g" id="ofS">اختر منطقة أصغر</button><button class="big g" id="ofL">بعدين</button><p style="margin:12px 0 0;font-size:13.5px">يفضّل على الواي فاي. وتلقاها بأي وقت في «المزيد».</p>');
+      show('القارمن بدون نت', '<p>نزّل خريطة السعودية مرة وحدة، وتشتغل معك بالبر بدون شبكة: الطرق الترابية والشعبان وأسماء المعالم.</p><button class="big" id="ofA">نزّل السعودية كاملة · ' + mb(wOff.size(wOff.need(all))) + ' ميقا</button>' + (wOff.sat(all).length ? '<button class="big g" id="ofZ">مع صور القمر الصناعي · ' + mb(wOff.size(wOff.need(all.concat(wOff.sat(all))))) + ' ميقا</button>' : '') + '<button class="big g" id="ofS">اختر منطقة أصغر</button><button class="big g" id="ofL">بعدين</button><p style="margin:12px 0 0;font-size:13.5px">يفضّل على الواي فاي. وتلقاها بأي وقت في «المزيد».</p>');
       try { localStorage.setItem('w_offLater', Date.now() + 3 * 864e5); } catch (e) {}
-      $('ofA').onclick = function () { load(['', 'السعودية كاملة', '', all]); }; $('ofS').onclick = off; $('ofL').onclick = shut;
+      $('ofA').onclick = function () { load(['', 'السعودية كاملة', '', all]); }; if ($('ofZ')) $('ofZ').onclick = function () { load(['', 'السعودية كاملة', '', all.concat(wOff.sat(all))]); }; $('ofS').onclick = off; $('ofL').onclick = shut;
     });
   }, 700); }
 })();
