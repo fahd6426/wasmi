@@ -259,20 +259,23 @@ function nvTarget(la,lo,n,k,bk){if(!NV.map)return;if(NV.ms){nvMsAdd([la,lo]);ret
  nvTgtUpd();nvRoute();nvWake();nvRcUI();nvSay('التوجيه إلى '+n)}
 /* المسار على الطرق والردميات (Valhalla / OpenStreetMap) */
 function nvPl6(s){var i=0,la=0,lo=0,o=[];while(i<s.length){var b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);o.push([la/1e6,lo/1e6])}return o}
-function nvRoute(re){var t=NV.tgt;if(!t||!NV.co||t.bk)return;if(re&&Date.now()-(NV._rtT||0)<60000)return;NV._rtT=Date.now();
- var me={la:NV.co.latitude,lo:NV.co.longitude},q={locations:[{lat:me.la,lon:me.lo},{lat:t.la,lon:t.lo}],costing:'auto',costing_options:{auto:{use_tracks:NV.mode==='city'?0:1}},directions_options:{units:'kilometers'}};
+function nvRoute(re){var t=NV.tgt;if(!t||!NV.co||t.bk)return;if(re&&Date.now()-(NV._rtT||0)<60000)return;NV._rtT=Date.now();t.dir=0;
+ var me={la:NV.co.latitude,lo:NV.co.longitude},straight=gpsHav(me,t),q={locations:[{lat:me.la,lon:me.lo},{lat:t.la,lon:t.lo}],costing:'auto',costing_options:{auto:{use_tracks:NV.mode==='city'?0:1}},directions_options:{units:'kilometers'}};
  fetch('https://valhalla1.openstreetmap.de/route?json='+encodeURIComponent(JSON.stringify(q))).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
   if(NV.tgt!==t)return;var sh=nvPl6(j.trip.legs[0].shape);if(sh.length<2)throw 0;
-  var s0=gpsHav(me,{la:sh[0][0],lo:sh[0][1]}),e0=gpsHav(t,{la:sh[sh.length-1][0],lo:sh[sh.length-1][1]}),straight=gpsHav(me,t),len=j.trip.summary.length*1000;
+  var s0=gpsHav(me,{la:sh[0][0],lo:sh[0][1]}),e0=gpsHav(t,{la:sh[sh.length-1][0],lo:sh[sh.length-1][1]}),len=j.trip.summary.length*1000;
   if(s0>1500||len>straight*4+2000)throw 0;            /* ما فيه طريق قريب: نخليه خط مستقيم */
+  /* قريب منك والطريق يلفف: سهم مباشر له بدل اللفة */
+  if(straight<300&&!(NV.co.speed>4)&&len+s0+e0>Math.max(straight*1.8,straight+80)){t.dir=1;throw 0}
   var full=[[me.la,me.lo]].concat(sh,[[t.la,t.lo]]);NV.rt={sh:full,len:len+s0+e0,e0:e0};nvPrep(NV.rt);
   NV.rtL.clearLayers();NV.rt.linePass=L.polyline([],{color:'#8d8478',weight:6,opacity:.85}).addTo(NV.rtL);NV.rt.lineRemH=L.polyline(full,{color:'#3a2414',weight:10,opacity:.55}).addTo(NV.rtL);NV.rt.lineRem=L.polyline(full,{color:'#ffc93c',weight:6}).addTo(NV.rtL);
   if(e0>30)L.polyline([sh[sh.length-1],[t.la,t.lo]],{color:'#ffd166',weight:3,dashArray:'4 7'}).addTo(NV.rtL);
-  NV.tgLine.setStyle({opacity:0});if(!re&&Date.now()-(NV._ovAt||0)<3000)NV.map.fitBounds(L.latLngBounds(full).pad(.2),{maxZoom:16});nvTgtUpd();nvLw()}).catch(function(){NV.rt=null;if(NV.tgLine)NV.tgLine.setStyle({opacity:1})})}
+  NV.tgLine.setStyle({opacity:0});if(!re&&Date.now()-(NV._ovAt||0)<3000)NV.map.fitBounds(L.latLngBounds(full).pad(.2),{maxZoom:16});nvTgtUpd();nvLw()}).catch(function(){if(NV.tgt!==t)return;NV.rt=null;if(NV.rtL)NV.rtL.clearLayers();if(NV.tgLine)NV.tgLine.setStyle({opacity:1});nvTgtUpd()})}
 function nvTgtUpd(){var t=NV.tgt;if(!t)return;var bx=document.getElementById('nvTurn');
  if(!NV.co){if(NV.ms)return;bx.className='nvturn on tgt';document.getElementById('nvTa').innerHTML='';document.getElementById('nvTd').textContent=t.n;document.getElementById('nvTt').textContent='نحدد موقعك…';document.getElementById('nvTr').textContent='';return}
  var me={la:NV.co.latitude,lo:NV.co.longitude},d=gpsHav(me,t),b=gpsBrg(me,t);NV.tgLine&&NV.tgLine.setLatLngs([[me.la,me.lo],[t.la,t.lo]]);
  if(NV.ms)return;
+ if(t.dir&&!NV.rt&&(d>350||NV.co.speed>5))nvRoute(1);
  if(NV.rt&&d>=40){nvGuideT(me,NV.rt,'الطريق');bx.classList.add('tgt');var sm=document.getElementById('nvTr');sm.textContent=(sm.textContent?sm.textContent+' · ':'')+'خط مستقيم '+nvFmt(d);return}
  bx.className='nvturn on tgt';
  document.getElementById('nvTa').innerHTML='<svg viewBox="0 0 24 24" style="transform:rotate('+Math.round(b+nvBr())+'deg)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+NV_AR.st+'</svg>';
