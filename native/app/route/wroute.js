@@ -14,5 +14,6 @@
   function stop() { if (w) w.terminate(); w = null; rdy = null; }
   /* بعد 3 دقايق بدون استخدام نفضّي الذاكرة */
   window.wNear = function (p) { clearTimeout(idle); return start().then(function () { return ask({ n: [p.la, p.lo] }); }).then(function (r) { clearTimeout(idle); idle = setTimeout(stop, 180000); return r; }); };
+  window.wOpen = function (a, b) { clearTimeout(idle); return start().then(function () { return ask({ o: [[a.la, a.lo], [b.la, b.lo]] }); }).then(function (r) { clearTimeout(idle); idle = setTimeout(stop, 180000); return r; }); };
   window.wRoute = function (me, t, mode) { clearTimeout(idle); return start().then(function () { return ask({ q: { a: [me.la, me.lo], b: [t.la, t.lo], mode: mode === 'city' ? 'city' : 'desert' } }); }).then(function (r) { clearTimeout(idle); idle = setTimeout(stop, 180000); return r; }); };
 })();

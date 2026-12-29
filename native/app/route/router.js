@@ -73,5 +73,20 @@ function near(la, lo) {
   }
   return R;
 }
-if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = function (e) { var d = e.data; try { if (d.buf) { load(new Uint8Array(d.buf)); self.postMessage({ id: d.id, ok: 1 }); } else self.postMessage({ id: d.id, r: d.n ? near(d.n[0], d.n[1]) : route(d.q) }); } catch (x) { self.postMessage({ id: d.id, err: String(x && x.message || x) }); } };
-if (typeof module !== 'undefined') module.exports = { load: load, route: route, near: near };
+/* بين نقطتين: فيه حي سكني حولها؟ أو طريق سريع يقطع الخط (سياج)؟ */
+function open(a, b) {
+  var k = Math.cos(a[0] * Math.PI / 180) * 1.1132, ox = a[1] * 1e5, oy = a[0] * 1e5, bx = (b[1] * 1e5 - ox) * k, by = (b[0] * 1e5 - oy) * 1.1132, L = Math.hypot(bx, by), mx = bx / 2, my = by / 2, o = { town: false, cross: false };
+  function sd(px, py, x0, y0, x1, y1) { var dx = x1 - x0, dy = y1 - y0, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - x0) * dx + (py - y0) * dy) / l)) : 0; return Math.hypot(px - x0 - t * dx, py - y0 - t * dy); }
+  function sg(x0, y0, x1, y1, x, y) { return (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0); }
+  for (var i = 0; i < G.M; i++) {
+    var c = G.T[i] & 7; if (c > 1 && c !== 3) continue; var ax = (G.X[G.A[i]] - ox) * k - mx, ay = (G.Y[G.A[i]] - oy) * 1.1132 - my; if (Math.hypot(ax, ay) - G.LN[i] > L / 2 + 260) continue;
+    var g = geo(i); for (var j = 1; j < g.length; j++) {
+      var x0 = (g[j - 1][0] - ox) * k, y0 = (g[j - 1][1] - oy) * 1.1132, x1 = (g[j][0] - ox) * k, y1 = (g[j][1] - oy) * 1.1132, X = sg(0, 0, bx, by, x0, y0) * sg(0, 0, bx, by, x1, y1) <= 0 && sg(x0, y0, x1, y1, 0, 0) * sg(x0, y0, x1, y1, bx, by) <= 0;
+      if (c <= 1) { if (X) o.cross = true; } else if (X || Math.min(sd(0, 0, x0, y0, x1, y1), sd(bx, by, x0, y0, x1, y1), sd(x0, y0, 0, 0, bx, by)) < 200) o.town = true;
+    }
+    if (o.town || o.cross) return o;
+  }
+  return o;
+}
+if (typeof self !== 'undefined' && typeof window === 'undefined' && self.postMessage) self.onmessage = function (e) { var d = e.data; try { if (d.buf) { load(new Uint8Array(d.buf)); self.postMessage({ id: d.id, ok: 1 }); } else self.postMessage({ id: d.id, r: d.n ? near(d.n[0], d.n[1]) : d.o ? open(d.o[0], d.o[1]) : route(d.q) }); } catch (x) { self.postMessage({ id: d.id, err: String(x && x.message || x) }); } };
+if (typeof module !== 'undefined') module.exports = { load: load, route: route, near: near, open: open };

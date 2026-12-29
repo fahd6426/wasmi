@@ -62,6 +62,13 @@
     for (i = 3; i < P.length - 3; i++) if (C[P[i]] >= 60) bad++;
     return { sh: sh, len: len, bad: bad / P.length, was: dr.m };
   };
+  /* الخط المستقيم سالك؟ لا جبل ولا ميلان ولا وجه طعس ولا رطوبة ولا قليب بالطريق */
+  G.clear = function (a, b) {
+    if (!G.ter) return false; var c = Math.cos(a.la * R), dx = (b.lo - a.lo) * 111320 * c, dy = (b.la - a.la) * 110574, L = Math.hypot(dx, dy), n = Math.ceil(L / 25) || 1, i;
+    for (i = 0; i <= n; i++) { var x = gx(a.lo + (b.lo - a.lo) * i / n), y = gy(a.la + (b.la - a.la) * i / n); if (wv(x, y) || tv(x, y)) return false; }
+    if (G.haz) { var m = .0006, H = G.haz(Math.min(a.la, b.la) - m, Math.min(a.lo, b.lo) - m, Math.max(a.la, b.la) + m, Math.max(a.lo, b.lo) + m); for (i = 0; i < H.length; i++) { var px = (H[i].lo - a.lo) * 111320 * c, py = (H[i].la - a.la) * 110574, u = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L / L)) : 0; if (Math.hypot(px - u * dx, py - u * dy) < 45) return false; } }
+    return true;
+  };
   G.at = function (la, lo) { return { w: wv(gx(lo), gy(la)), t: tv(gx(lo), gy(la)) }; };
   if (typeof module !== 'undefined') { module.exports = G; return; }
   root.wGround = G;
