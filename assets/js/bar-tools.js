@@ -17,7 +17,7 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var md = document.createElement('div'); md.className = 'nvmd'; md.innerHTML = '<div role="dialog"></div>'; document.body.appendChild(md);
   md.addEventListener('click', function (e) { if (e.target === md) shut(); });
-  function show(t, h) { md.firstChild.innerHTML = '<div class="hd"><h3>' + t + '</h3><button class="x" aria-label="إغلاق">✕</button></div>' + h; md.querySelector('.x').onclick = shut; md.classList.add('on'); md.firstChild.scrollTop = 0; }
+  function show(t, h) { md.firstChild.innerHTML = '<div class="hd"><h3>' + t + '</h3><button class="x" aria-label="إغلاق">✕</button></div>' + h.replace(/([^.])\.(<\/p>)/g, '$1$2'); md.querySelector('.x').onclick = shut; md.classList.add('on'); md.firstChild.scrollTop = 0; }
   function shut() { md.classList.remove('on'); }
   function each(s, f) { Array.prototype.forEach.call(md.querySelectorAll(s), f); }
   function me() { return NV.co ? { la: NV.co.latitude, lo: NV.co.longitude } : null; }

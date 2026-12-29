@@ -38,3 +38,4 @@ body.wnav #wTab{display:none}.in-app body.gpage.wnav{padding-bottom:0}
 
 /* «خريطة» و«شوارع» صاروا نفس الشي بالمحرك الجديد */
 .glm .nvlay [data-l=osm]{display:none}
+.in-app .nvzb{right:16px;bottom:calc(var(--ph,170px) + 56px)!important}

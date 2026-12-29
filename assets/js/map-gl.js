@@ -160,7 +160,7 @@
     inn.addEventListener('mousedown', function () { t._gest = null; }, true);
     g.on('moveend', function () { if (!tn) t._gest = null; fire(t, 'moveend'); });
     g.on('dragstart', function (e) { var o = e.originalEvent; if (o && o.touches && o.touches.length > 1) return; if (tn > 1) return; fire(t, 'dragstart'); });
-    g.on('zoom', function () { fire(t, 'zoom'); }); g.on('zoomend', function () { fire(t, 'zoomend'); }); g.on('rotate', function () { fire(t, 'rotate'); });
+    g.on('zoom', function () { fire(t, 'zoom'); }); g.on('zoomend', function () { fire(t, 'zoomend'); }); g.on('rotate', function (e) { fire(t, 'rotate', { user: !!(e && e.originalEvent) }); });
     g.on('click', function (e) {
       var f = t._gl ? g.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['nvnm'] }) : [];
       if (f.length) { var m = t._gl.m[f[0].properties.i]; if (m && m._ev.click) { fire(m, 'click', e); return; } }
@@ -185,6 +185,9 @@
     setZoomAround: function (a, z) { a = ll(a); var s = this.getSize(), p = this.latLngToContainerPoint(a); this._gest = { ll: a, off: { x: p.x - s.x / 2, y: p.y - s.y / 2 } }; this.g.easeTo({ zoom: z - 1, duration: 300 }); return this; },
     fitBounds: function (b, o) { this._gest = null; var h = this._el.clientHeight; this.g.fitBounds([[b.w, b.s], [b.e, b.n]], { padding: { top: Math.min(110, h * .22), bottom: 30, left: 30, right: 60 }, maxZoom: o && o.maxZoom ? o.maxZoom - 1 : 18, bearing: this.g.getBearing(), duration: this._rdy ? 500 : 0 }); return this; },
     invalidateSize: function () { this.g.resize(); return this; },
+    /* كاميرا التوجيه: موقعك تحت بمكان ثابت، والطريق قدامك لفوق */
+    navTo: function (c, dy, z, br, ms) { if (this._gest) return this; c = ll(c); var q = { center: [c.lng, c.lat], offset: [0, dy], duration: ms, easing: function (x) { return x; }, essential: true }; if (z != null) q.zoom = z - 1; if (br != null) q.bearing = br; this.g.easeTo(q); return this; },
+    spin: function (on) { var h = this.g.touchZoomRotate; on ? h.enableRotation() : h.disableRotation(); return this; },
     /* بعد التنزيل: اطلب البلاطات اللي ما كانت موجودة */
 refresh: function () { var g = this.g; this._do(function () { if (!g.getLayer('os')) return; var st = g.getStyle(), l = st.layers.filter(function (x) { return x.id === 'os'; })[0], s = st.sources.os; g.removeLayer('os'); g.removeSource('os'); g.addSource('os', s); g.addLayer(l, 'sat'); }); return this; },
     removeLayer: function (l) { l._rem(this); return this; },
