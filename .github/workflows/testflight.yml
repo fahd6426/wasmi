@@ -67,6 +67,7 @@ jobs:
       - name: إضافة صلاحية الإشعارات للتوقيع
         run: |
           A=$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app
+          codesign -f -s - "$A/PlugIns/WasmiWidget.appex"
           codesign -f -s - --entitlements native/ios/App/App.entitlements "$A"
           codesign -d --entitlements - "$A" | tail -5
       - name: الرفع على App Store Connect

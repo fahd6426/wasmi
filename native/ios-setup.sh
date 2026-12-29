@@ -54,4 +54,6 @@ cat > ios/App/App.entitlements <<'PL'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>aps-environment</key><string>production</string></dict></plist>
 PL
+# ودجت المواسم للشاشة الرئيسية وشاشة القفل
+ruby widget/add-target.rb
 echo "Info.plist جاهز"
