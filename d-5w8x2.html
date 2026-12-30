@@ -125,8 +125,7 @@ function radar(c,anim){const r=Math.min(3,devicePixelRatio||1),n=c.clientWidth*r
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lr=0;
 function radars(t){if(t-lr>60){lr=t;for(const i of['rs','ri']){const c=$(i);if(c.offsetParent!==null||c.clientWidth)radar(c,!calm)}}requestAnimationFrame(radars)}
 const DIR=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
-function near(p){let q=W.cells.get(ck(p[0],p[1]));if(q)return q;let b=16;const cl=Math.cos(p[0]*Math.PI/180);for(const c of W.cells.values()){if(c[3]===6)continue;const d=Math.hypot((c[1]-p[1])*111.3*cl,(c[0]-p[0])*111.3);if(d<b){b=d;q=c}}return q}
-function here(){const p=W.here,q=p&&near(p);W.pct=q&&q[3]!==6?q[2]:null;$('pc').innerHTML=!p?'نحدد موقعك':W.pct==null?'برا التغطية':'هنا <b>'+AR(W.pct)+'٪</b>';$('r1').textContent=W.pct==null?(p?'برا التغطية':'–'):AR(W.pct)+'٪';
+function here(){const p=W.here,q=p&&W.cells.get(ck(p[0],p[1]));W.pct=q&&q[3]!==6?q[2]:null;$('pc').innerHTML=!p?'نحدد موقعك':W.pct==null?'برا التغطية':'هنا <b>'+AR(W.pct)+'٪</b>';$('r1').textContent=W.pct==null?(p?'برا التغطية':'–'):AR(W.pct)+'٪';
   let B=null;if(p){const cl=Math.cos(p[0]*Math.PI/180);for(const c of W.cells.values()){const x=(c[1]-p[1])*111.3*cl,y=(c[0]-p[0])*111.3,d=Math.hypot(x,y);if(d<=KM&&c[3]!==6&&c[2]>0&&(!B||c[2]>B.s||c[2]===B.s&&d<B.d))B={s:c[2],d,x,y}}}
   $('r2').textContent=!B?'–':B.s<=(W.pct||0)?'مكانك هو الأعلى':AR(B.s)+'٪، '+AR(Math.round(B.d))+' كم '+DIR[Math.round((Math.atan2(B.x,B.y)*180/Math.PI+360)/45)%8];
   $('r3').textContent=(W.pct!=null&&W.pct<20?'نسبة مكانك ضعيفة، فالكاشف هنا متشدد أكثر':W.pct>=45?'نسبة مكانك عالية، فالكاشف هنا منتبه أكثر':'')+(W.upd?(W.pct!=null&&(W.pct<20||W.pct>=45)?'، ':'')+'النسب بتاريخ '+W.upd.split('-').reverse().map(x=>Number(x).toLocaleString('ar-SA-u-nu-arab',{useGrouping:false})).join('/'):'')}
