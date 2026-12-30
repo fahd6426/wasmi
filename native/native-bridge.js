@@ -173,7 +173,7 @@
       if (!LN) return;
       LN.checkPermissions().then(function (r) {
         if (r.display === 'granted') return cb && cb();
-        if (r.display === 'denied') { alert('الإشعارات موقفة. شغّلها من إعدادات الآيفون، ثم وسمي، ثم الإشعارات.'); return cb && cb(); }
+        if (r.display === 'denied') { alert('الإشعارات موقفة، فعّلها من إعدادات الآيفون ثم وسمي ثم الإشعارات'); return cb && cb(); }
         LN.requestPermissions().then(function (x) { if (x.display === 'granted') scheduleAll(); cb && cb(); });
       });
     }

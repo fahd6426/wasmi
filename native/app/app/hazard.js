@@ -42,7 +42,7 @@
   };
   function warn(b) {
     var k = T[b.x.k], nm = b.x.n || k, side = Math.abs(b.s) < Math.max(12, b.f * .05) ? '' : b.s > 0 ? ' على يمينك' : ' على يسارك', d = nvFmt(b.f), sy = SAY[b.x.k] || ['انتبه، فيه خطر قدامك، خفف السرعة', 'warn'], tip = b.tip || 'خفف السرعة', dy = b.day ? ' · صورة ' + dayT(b.day) : '';
-    if (document.hidden) { if (LN) LN.schedule({ notifications: [{ id: 7004, title: 'انتبه! قدامك ' + nm, body: 'بعد ' + d + side + '، ' + tip, schedule: { at: new Date(Date.now() + 100), allowWhileIdle: true } }] }).catch(function () {}); return; }
+    if (document.hidden) { if (LN) LN.schedule({ notifications: [{ id: 7004, title: 'تنبيه: أمامك ' + nm, body: 'بعد ' + d + side + '، ' + tip, schedule: { at: new Date(Date.now() + 100), allowWhileIdle: true } }] }).catch(function () {}); return; }
     nvSay(sy[0], [sy[1]]); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
     if (!el) { el = document.createElement('div'); el.id = 'hzB'; el.setAttribute('role', 'alert'); el.style.cssText = 'position:fixed;z-index:100000;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 66px);background:#c62f24;color:#fff;border-radius:22px;padding:14px 18px;font-family:Tajawal,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none'; el.innerHTML = '<b style="display:block;font-size:25px;font-weight:800;line-height:1.3"></b><span style="font-size:17px;font-weight:700"></span>'; el.onclick = hide; document.body.appendChild(el); }
     el.children[0].textContent = 'انتبه! قدامك ' + nm; el.children[1].textContent = 'بعد ' + d + side + ' · ' + tip + dy; el.style.display = 'block';
