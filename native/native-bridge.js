@@ -107,17 +107,22 @@
   /* ٣) الإشعارات: دخول مواسم البر + تذكير «نسبة الربيع تحدّثت» (الإثنين والخميس) */
   var LN = P.LocalNotifications;
   function prefs() { var p = { m: 1, n: 1, r: 1 }; try { var s = JSON.parse(localStorage.getItem('w_np') || '{}'); ['m', 'n', 'r'].forEach(function (k) { if (k in s) p[k] = s[k] ? 1 : 0; }); } catch (e) {} return p; }
+  /* نصوص الإشعارات: هذي الأساس، وتتغير من ملف data/notice.json بالموقع (notif) بدون تحديث للتطبيق */
+  var NT = { m: { t: 'بدأ موسم {s}', b: 'مدته {len} يوماً، وأول نجومه {star}' }, n: { t: 'يبدأ الليلة نجم {star}', b: '{ord} نجوم {s}، ومدته {len} يوماً' }, r: { t: 'تحديث نسبة الربيع', b: 'اطّلع على نسبة الربيع في أرضك وقارنها بالأسبوع الماضي' } };
+  function ntx(q, k, f, v) { var t = q && q[k] && typeof q[k][f] === 'string' && q[k][f] ? q[k][f] : NT[k][f]; return t.replace(/\{(\w+)\}/g, function (_, n) { return v && v[n] != null ? v[n] : ''; }).slice(0, 170); }
   function scheduleAll() {
     if (!LN) return;
     LN.requestPermissions().then(function (r) {
       if (r.display !== 'granted') return;
       setTimeout(pushReg, 500);
-      return fetch('/seasons-data.js').then(function (x) { return x.text(); }).then(function (t) {
-        var S = new Function(t + ';return S')(), now = new Date(), list = [];
+      return Promise.all([fetch('/seasons-data.js').then(function (x) { return x.text(); }), fetch('/data/notice.json', { cache: 'no-cache' }).then(function (x) { return x.json(); }).catch(function () { return {}; })]).then(function (z) {
+        var S = new Function(z[0] + ';return S')(), Q = (z[1] || {}).notif, now = new Date(), list = [];
+        function days(i) { var nx = S[(i + 1) % S.length], a = new Date(2001, S[i].m - 1, S[i].d), b = new Date(2001, nx.m - 1, nx.d); if (b <= a) b = new Date(2002, nx.m - 1, nx.d); return Math.round((b - a) / 864e5); }
         S.forEach(function (s, i) {
           var d = new Date(now.getFullYear(), s.m - 1, s.d, 9, 0, 0);
           if (d <= now) d = new Date(now.getFullYear() + 1, s.m - 1, s.d, 9, 0, 0);
-          list.push({ id: 100 + i, title: 'دخل ' + s.n + ' 🌿', body: (s.b || s.h || '').slice(0, 140), schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
+          var V = { s: s.n, len: days(i), star: (s.t || '').replace(/\(.*?\)/g, '').split('،')[0].trim() };
+          list.push({ id: 100 + i, title: ntx(Q, 'm', 't', V), body: ntx(Q, 'm', 'b', V), schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
         });
         /* نجوم كل موسم (الطوالع): إشعار مساء اليوم اللي قبله «الليلة يدخل نجم ...» */
         var ORD = ['أول', 'ثاني', 'ثالث', 'رابع'], DAY = 864e5;
@@ -130,14 +135,15 @@
             var off = 13 * k, len = k === stars.length - 1 ? L - off : 13;
             var d = new Date(now.getFullYear(), s.m - 1, s.d + off - 1, 20, 0, 0);
             if (d <= now) d = new Date(now.getFullYear() + 1, s.m - 1, s.d + off - 1, 20, 0, 0);
-            list.push({ id: 300 + i * 10 + k, title: 'الليلة يدخل نجم ' + nm + ' ✨', body: (ORD[k] || '') + ' نجوم ' + s.n + '، ومدته ' + len + ' يوم.', schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
+            var V = { star: nm, ord: ORD[k] || '', s: s.n, len: len };
+            list.push({ id: 300 + i * 10 + k, title: ntx(Q, 'n', 't', V), body: ntx(Q, 'n', 'b', V), schedule: { at: d, allowWhileIdle: true }, extra: { url: '/seasons.html' } });
           });
         });
         /* نسبة الربيع: مرة بالأسبوع (الإثنين) وبموسم الربيع بس، من ديسمبر إلى أبريل */
         for (var q = 0, wk = 0; q < 150 && wk < 12; q++) {
           var g = new Date(now.getFullYear(), now.getMonth(), now.getDate() + q, 18, 30, 0), mo = g.getMonth();
           if (g.getDay() !== 1 || g <= now || (mo > 3 && mo < 11)) continue;
-          list.push({ id: 900 + wk++, title: 'نسبة الربيع تحدّثت 🌱', body: 'شيك على أرضك وقارنها بالأسبوع اللي فات', schedule: { at: g, allowWhileIdle: true }, extra: { url: '/green.html' } });
+          list.push({ id: 900 + wk++, title: ntx(Q, 'r', 't'), body: ntx(Q, 'r', 'b'), schedule: { at: g, allowWhileIdle: true }, extra: { url: '/green.html' } });
         }
         /* اللي اختاره المستخدم بس */
         var pf = prefs();
@@ -177,7 +183,7 @@
       var u = e && e.notification && e.notification.extra && e.notification.extra.url;
       if (u) location.href = u;
     });
-    var last = 0, LV = '3', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
+    var last = 0, LV = '4', lv = ''; try { last = +localStorage.getItem('w_ln') || 0; lv = localStorage.getItem('w_lnv') || ''; } catch (e) {}
     if (lv !== LV || Date.now() - last > 3 * 864e5) { setTimeout(scheduleAll, 2300); try { localStorage.setItem('w_ln', Date.now()); localStorage.setItem('w_lnv', LV); } catch (e) {} }
   }
 

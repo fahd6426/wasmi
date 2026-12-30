@@ -28,7 +28,7 @@
   }
   function fire() {
     pend = 1;
-    if (document.hidden) note(7001, 'أحسك تلف حول نفس المكان', 'تبي أدلك؟ افتح وسمي وأوريك أقرب طريق'); else open();
+    if (document.hidden) note(7001, 'هل تحتاج إلى مساعدة؟', 'يبدو أنك تدور حول المكان نفسه، افتح وسمي ليرشدك إلى أقرب طريق'); else open();
   }
   function open() {
     if (!pend || document.hidden) return; if (busyUI()) { setTimeout(open, 4000); return; }
@@ -75,7 +75,7 @@
     }, 15000);
   }
   function got() {
-    var m = me(); if (document.hidden) { note(7003, 'لقطنا شبكة', 'أرسل موقعك الحين قبل تروح'); return; }
+    var m = me(); if (document.hidden) { note(7003, 'توفرت شبكة الآن', 'أرسل موقعك قبل انقطاعها'); return; }
     nvSay('جاتنا شبكة، أرسل موقعك الحين', ['net']);
     if (m) wBar.show('لقطنا شبكة 📶', '<p>أرسل موقعك الحين قبل تروح</p><a class="big" href="' + sms(m) + '">أرسل موقعي برسالة نصية</a><div class="two"><a class="big r" href="tel:911">اتصل 911</a><a class="big g" href="tel:0507911999">إنجاد للإنقاذ</a></div>');
   }
