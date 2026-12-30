@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1a0d06">
 <title>وسمي</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/assets/logo/wasmi-app-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1a0d06;--cream:#FBF4E8;--or:#EE7B3C;--gold:#E0B56F}
@@ -32,10 +32,14 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 #intro p{margin:0;font-size:17px;line-height:1.8;max-width:30ch;opacity:.85}
 #go{margin-top:14px;min-height:56px;padding:0 44px;border-radius:99px;background:var(--or);color:var(--ink);font-weight:700;font-size:19px}
 #go:disabled{opacity:.55}
+#ro{min-height:52px;padding:0 34px;border-radius:99px;border:2px solid var(--gold);color:var(--cream);font-weight:600;font-size:17px}
 .sheet{position:fixed;inset:0;z-index:6;background:var(--ink);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
 .sheet header{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
 .sheet header button{min-height:44px;padding:0 18px;border-radius:99px;background:rgba(251,244,232,.12);font-size:16px;font-weight:600}
-#big{width:min(86vw,46vh);height:min(86vw,46vh);margin:22px auto 16px}
+#pm{direction:ltr;flex:1;min-height:0;border-radius:18px;margin:14px 0 10px;background:#2c1a10}
+#lg{display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;margin-bottom:10px}#lg i{width:30px;height:12px;border-radius:4px}#lg span{margin:0 4px}
+.leaflet-tooltip.pl{padding:0;margin:0;background:none;border:0;box-shadow:none;color:#fff;font:700 13px 'IBM Plex Sans Arabic',sans-serif;text-shadow:0 1px 3px #000,0 0 5px #000}.leaflet-tooltip.pl:before{display:none}
+.leaflet-container{font-family:inherit}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 2px;border-top:1px solid rgba(251,244,232,.14);font-size:16px}
 .row b{font-size:20px;color:var(--gold);text-align:left}
 .note{margin:12px 0 0;font-size:14px;line-height:1.8;opacity:.75}
@@ -47,9 +51,9 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 <button id="rb" type="button" hidden aria-label="رادار نسبة الفقع حولك"><canvas id="rs"></canvas><span id="pc">…</span></button>
 <button id="mine" type="button" hidden>مساري</button>
 <section id="foot" hidden aria-live="polite"><p id="st"></p><p id="sub"></p></section>
-<section id="intro"><canvas id="ri"></canvas><h1>كاشف الفقع</h1><p id="msg">امشِ ووجّه الكاميرا للأرض قدامك</p><button id="go" type="button" disabled>لحظة يجهز</button></section>
-<section class="sheet" id="rsheet" hidden role="dialog" aria-label="نسبة الفقع حولك"><header><span>نسبة الفقع حولك</span><button type="button" data-x>رجوع</button></header><canvas id="big"></canvas>
-<div class="row"><span>مكانك</span><b id="r1">–</b></div><div class="row"><span>أعلى نسبة حولك</span><b id="r2">–</b></div><p class="note" id="r3"></p></section>
+<section id="intro"><canvas id="ri"></canvas><h1>كاشف الفقع</h1><p id="msg">امشِ ووجّه الكاميرا للأرض قدامك</p><button id="go" type="button" disabled>لحظة يجهز</button><button id="ro" type="button">رادار نسبة الفقع</button></section>
+<section class="sheet" id="rsheet" hidden role="dialog" aria-label="نسبة الفقع حولك"><header><span>نسبة الفقع حولك</span><button type="button" data-x>رجوع</button></header><div id="pm"></div><div id="lg" aria-hidden="true"><span>ضعيفة</span><i style="background:#8a7a66"></i><i style="background:#E9C46A"></i><i style="background:#F09A3E"></i><i style="background:#EE5A24"></i><i style="background:#B3122B"></i><span>عالية</span></div>
+<div class="row" id="rt" hidden><span>المربع اللي ضغطته</span><b id="r0">–</b></div><div class="row"><span>مكانك</span><b id="r1">–</b></div><div class="row"><span>أعلى نسبة حولك</span><b id="r2">–</b></div><p class="note" id="r3"></p></section>
 <section class="sheet" id="tsheet" hidden role="dialog" aria-label="مساري"><header><span>المكان اللي فحصته</span><button type="button" data-x>رجوع</button></header><div id="tm"></div><div class="row"><span>مشيت</span><b id="t1">–</b></div><div class="row"><span>فقع</span><b id="t2">–</b></div></section>
 <script>
 const $=i=>document.getElementById(i),AR=n=>Number(n).toLocaleString('ar-SA-u-nu-arab',{maximumFractionDigits:1}),CDN='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
@@ -61,7 +65,7 @@ async function files(){
   const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const get=async f=>{const r=await fetch('f-5w8x2/'+f);if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
-  const [m,s]=await Promise.all([get('m.bin'),get('s.bin')]);const d=JSON.parse(new TextDecoder().decode(s));W.upd=d.updated;for(const c of d.cells)W.cells.set(ck(c[0],c[1]),c);return new Uint8Array(m);
+  const mm=get('m.bin'),s=await get('s.bin');const d=JSON.parse(new TextDecoder().decode(s));W.upd=d.updated;for(const c of d.cells)W.cells.set(ck(c[0],c[1]),c);here();cells();return new Uint8Array(await mm);
 }
 const ck=(a,b)=>Math.round(a*10)+'_'+Math.round(b*10);
 const js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.appendChild(s)});
@@ -110,7 +114,7 @@ function paint(){
   const s=q?'فقعة قدامك':'يفحص الأرض';if($('st').textContent!==s)$('st').textContent=s;requestAnimationFrame(paint)}
 async function loop(){for(;;){const a=performance.now();if(!document.hidden)try{await pass($('cam'))}catch(e){}const d=performance.now()-a;T.dt=T.dt*.85+d*.15;if(T.n%6===0)$('sub').textContent='يفحص كل '+AR((T.dt/1000).toFixed(1))+' ثانية';await new Promise(r=>setTimeout(r,document.hidden?400:Math.max(12,120-d)))}}
 // ---- radar of truffle percentage
-const KM=40,col=s=>s>=60?'#FF6A2B':s>=45?'#EE8E3C':s>=30?'#C98F3E':s>=15?'#8F6A3C':s>0?'#5E4630':'#39271b';
+const KM=40,col=s=>s>=60?'#B3122B':s>=45?'#EE5A24':s>=30?'#F09A3E':s>=15?'#E9C46A':s>0?'#8a7a66':'#39271b';
 function radar(c,anim){const r=Math.min(3,devicePixelRatio||1),n=c.clientWidth*r;if(!n)return;if(c.width!==n)c.width=c.height=n;const g=c.getContext('2d'),R=n/2,p=W.here;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n);g.save();g.beginPath();g.arc(R,R,R-r,0,7);g.clip();g.fillStyle='rgba(26,13,6,.88)';g.fillRect(0,0,n,n);
   const hd=(W.head||0)*Math.PI/180,k=(R-r)/KM;g.translate(R,R);g.rotate(-hd);
   if(p){const cl=Math.cos(p[0]*Math.PI/180);for(let a=-5;a<=5;a++)for(let b=-6;b<=6;b++){const la=(Math.round(p[0]*10)+a)/10,lo=(Math.round(p[1]*10)+b)/10,q=W.cells.get(ck(la,lo));if(!q)continue;const x=(lo-p[1])*111.3*cl*k,y=-(la-p[0])*111.3*k,sw=11.13*cl*k,sh=11.13*k;g.fillStyle=col(q[2]);g.fillRect(x-sw/2+r*.6,y-sh/2+r*.6,sw-r*1.2,sh-r*1.2)}}
@@ -119,7 +123,7 @@ function radar(c,anim){const r=Math.min(3,devicePixelRatio||1),n=c.clientWidth*r
   if(anim&&g.createConicGradient){const a=performance.now()/1000%4/4*Math.PI*2,q=g.createConicGradient(a,0,0);q.addColorStop(0,'rgba(251,244,232,0)');q.addColorStop(.82,'rgba(251,244,232,0)');q.addColorStop(1,'rgba(251,244,232,.34)');g.fillStyle=q;g.beginPath();g.arc(0,0,R,0,7);g.fill()}
   g.fillStyle='#FBF4E8';g.strokeStyle='#1a0d06';g.lineWidth=2*r;g.beginPath();if(W.head!=null){const u=n*.045;g.moveTo(0,-u*1.3);g.lineTo(u,u);g.lineTo(0,u*.45);g.lineTo(-u,u);g.closePath()}else g.arc(0,0,n*.035,0,7);g.fill();g.stroke();g.restore();g.strokeStyle='rgba(251,244,232,.75)';g.lineWidth=2*r;g.beginPath();g.arc(R,R,R-1.5*r,0,7);g.stroke()}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lr=0;
-function radars(t){if(t-lr>60){lr=t;for(const i of['rs','ri','big']){const c=$(i);if(c.offsetParent!==null||c.clientWidth)radar(c,!calm)}}requestAnimationFrame(radars)}
+function radars(t){if(t-lr>60){lr=t;for(const i of['rs','ri']){const c=$(i);if(c.offsetParent!==null||c.clientWidth)radar(c,!calm)}}requestAnimationFrame(radars)}
 const DIR=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
 function here(){const p=W.here,q=p&&W.cells.get(ck(p[0],p[1]));W.pct=q&&q[3]!==6?q[2]:null;$('pc').innerHTML=!p?'نحدد موقعك':W.pct==null?'برا التغطية':'هنا <b>'+AR(W.pct)+'٪</b>';$('r1').textContent=W.pct==null?(p?'برا التغطية':'–'):AR(W.pct)+'٪';
   let B=null;if(p){const cl=Math.cos(p[0]*Math.PI/180);for(const c of W.cells.values()){const x=(c[1]-p[1])*111.3*cl,y=(c[0]-p[0])*111.3,d=Math.hypot(x,y);if(d<=KM&&c[3]!==6&&c[2]>0&&(!B||c[2]>B.s||c[2]===B.s&&d<B.d))B={s:c[2],d,x,y}}}
@@ -128,14 +132,19 @@ function here(){const p=W.here,q=p&&W.cells.get(ck(p[0],p[1]));W.pct=q&&q[3]!==6
 // ---- walked path
 const TK='wt-'+new Date().toISOString().slice(0,10);let P={p:[],m:[]};try{P=JSON.parse(localStorage.getItem(TK))||P}catch(e){}
 const sv=()=>{try{localStorage.setItem(TK,JSON.stringify(P))}catch(e){}},ds=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
-function gps(){navigator.geolocation&&navigator.geolocation.watchPosition(e=>{const c=e.coords,p=[c.latitude,c.longitude],o=W.here;W.here=p;W.acc=c.accuracy;if(!o||ck(...o)!==ck(...p)||ds(o,p)>200)here();if(c.accuracy<=30){const l=P.p[P.p.length-1];if(!l||ds(l,p)>=2){P.p.push(p);sv();draw()}}},()=>{$('pc').textContent='فعّل الموقع'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+let gw=0;function gps(){if(gw)return;gw=1;navigator.geolocation&&navigator.geolocation.watchPosition(e=>{const c=e.coords,p=[c.latitude,c.longitude],o=W.here;W.here=p;W.acc=c.accuracy;me();if(!o||ck(...o)!==ck(...p)||ds(o,p)>200)here();if(c.accuracy<=30){const l=P.p[P.p.length-1];if(!l||ds(l,p)>=2){if(on){P.p.push(p);sv();draw()}}}},()=>{$('pc').textContent='فعّل الموقع';$('r1').textContent='فعّل الموقع'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
 function mark(){if(W.here&&W.acc<=30&&!P.m.some(m=>ds(m,W.here)<3)){P.m.push(W.here.slice());sv();draw()}}
-let mp=null,ly=null;
+let mp=null,ly=null;var on=false;
 function draw(){let d=0;for(let i=1;i<P.p.length;i++){const e=ds(P.p[i-1],P.p[i]);if(e<60)d+=e}$('t1').textContent=AR(Math.round(d))+' متر';$('t2').textContent=AR(P.m.length);if(!ly)return;ly.clearLayers();let s=[];const f=()=>{if(s.length>1)L.polyline(s,{color:'#EE7B3C',weight:7,opacity:.75}).addTo(ly);s=[]};P.p.forEach((p,i)=>{if(i&&ds(P.p[i-1],p)>=60)f();s.push(p)});f();for(const m of P.m)L.circleMarker(m,{radius:9,color:'#1a0d06',weight:2,fillColor:'#FBF4E8',fillOpacity:1}).addTo(ly);if(W.here)L.circleMarker(W.here,{radius:7,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(ly)}
-$('mine').onclick=async()=>{$('tsheet').hidden=false;draw();try{if(!window.L){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);await js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}if(!mp){mp=L.map('tm',{zoomControl:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Esri'}).addTo(mp);ly=L.layerGroup().addTo(mp)}mp.setView(W.here||[27.5,41.7],W.here?18:6);setTimeout(()=>mp.invalidateSize(),60);draw()}catch(e){}};
-$('rb').onclick=()=>{here();$('rsheet').hidden=false};document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
+const lf=async()=>{if(!window.L){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);await js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}};
+$('mine').onclick=async()=>{$('tsheet').hidden=false;draw();try{await lf();if(!mp){mp=L.map('tm',{zoomControl:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Esri'}).addTo(mp);ly=L.layerGroup().addTo(mp)}mp.setView(W.here||[27.5,41.7],W.here?18:6);setTimeout(()=>mp.invalidateSize(),60);draw()}catch(e){}};
+let pm=null,pr=null,pt=null,yo=null;
+function cells(){if(!pr||!W.cells.size||pr.getLayers().length)return;for(const c of W.cells.values()){if(c[3]===6||!c[2])continue;L.rectangle([[c[0]-.05,c[1]-.05],[c[0]+.05,c[1]+.05]],{stroke:false,fillColor:col(c[2]),fillOpacity:.5,interactive:false}).addTo(pr)}}
+function nums(){if(!pt)return;pt.clearLayers();if(pm.getZoom()<9)return;const b=pm.getBounds();for(const c of W.cells.values())if(c[2]&&c[3]!==6&&b.contains([c[0],c[1]]))L.tooltip([c[0],c[1]],{permanent:true,direction:'center',className:'pl',content:AR(c[2])+'٪'}).addTo(pt)}
+function me(){if(!pm||!W.here)return;if(yo)yo.setLatLng(W.here);else{yo=L.circleMarker(W.here,{radius:8,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(pm);pm.setView(W.here,9)}}
+async function openR(){$('rsheet').hidden=false;gps();here();try{await lf();if(!pm){pm=L.map('pm',{zoomControl:false,preferCanvas:true}).setView(W.here||[28.3,43.5],W.here?9:6);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:14,attribution:'Esri'}).addTo(pm);pr=L.layerGroup().addTo(pm);pt=L.layerGroup().addTo(pm);cells();pm.on('moveend',nums);pm.on('click',e=>{const q=W.cells.get(ck(e.latlng.lat,e.latlng.lng));$('rt').hidden=false;$('r0').textContent=!q?'برا التغطية':q[3]===6?'مزارع':AR(q[2])+'٪'})}setTimeout(()=>{pm.invalidateSize();me();nums()},60)}catch(e){$('r3').textContent='الخريطة تحتاج نت'}}
+$('rb').onclick=openR;$('ro').onclick=openR;document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
 function compass(){const f=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(h!=null)W.head=h};addEventListener('deviceorientationabsolute',f);addEventListener('deviceorientation',f)}
-let on=false;
 $('go').onclick=async()=>{const b=$('go');b.disabled=true;au=au||new(window.AudioContext||window.webkitAudioContext)();au.resume&&au.resume();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)try{if(await D.requestPermission()==='granted')compass()}catch(e){}else compass();
   let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){$('msg').textContent='الكاشف يحتاج الكاميرا، اسمح لها من إعدادات المتصفح وجرّب مرة ثانية';b.disabled=false;return}
