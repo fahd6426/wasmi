@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1a0d06">
+<title>وسمي</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a0d06;--cream:#FBF4E8;--or:#EE7B3C;--gold:#E0B56F}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--cream);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+video,#ov{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#ov{pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+[hidden]{display:none!important}
+#rb{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 14px);inset-inline-start:14px;width:128px;padding:0;text-align:center}
+#rb canvas{display:block;width:128px;height:128px}
+#rb span{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:rgba(26,13,6,.78);font-weight:600;font-size:14px;white-space:nowrap}
+#rb b{color:var(--gold);font-size:17px}
+#mine{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 18px);inset-inline-end:14px;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(26,13,6,.78);font-weight:600}
+#foot{position:fixed;z-index:2;bottom:0;inset-inline:0;padding:60px 20px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;background:linear-gradient(to top,rgba(26,13,6,.9),rgba(26,13,6,0))}
+#st{margin:0;font-size:20px;font-weight:700}
+#sub{margin:4px 0 0;font-size:14px;opacity:.8}
+#intro{position:fixed;inset:0;z-index:5;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center}
+#intro canvas{width:230px;height:230px}
+#intro h1{margin:10px 0 0;font-size:32px;line-height:1.4}
+#intro p{margin:0;font-size:17px;line-height:1.8;max-width:30ch;opacity:.85}
+#go{margin-top:14px;min-height:56px;padding:0 44px;border-radius:99px;background:var(--or);color:var(--ink);font-weight:700;font-size:19px}
+#go:disabled{opacity:.55}
+.sheet{position:fixed;inset:0;z-index:6;background:var(--ink);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700}
+.sheet header button{min-height:44px;padding:0 18px;border-radius:99px;background:rgba(251,244,232,.12);font-size:16px;font-weight:600}
+#big{width:min(86vw,46vh);height:min(86vw,46vh);margin:22px auto 16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 2px;border-top:1px solid rgba(251,244,232,.14);font-size:16px}
+.row b{font-size:20px;color:var(--gold);text-align:left}
+.note{margin:12px 0 0;font-size:14px;line-height:1.8;opacity:.75}
+#tm{flex:1;min-height:0;border-radius:18px;margin:14px 0;background:#2c1a10}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted></video><canvas id="ov"></canvas>
+<button id="rb" type="button" hidden aria-label="رادار نسبة الفقع حولك"><canvas id="rs"></canvas><span id="pc">…</span></button>
+<button id="mine" type="button" hidden>مساري</button>
+<section id="foot" hidden aria-live="polite"><p id="st"></p><p id="sub"></p></section>
+<section id="intro"><canvas id="ri"></canvas><h1>كاشف الفقع</h1><p id="msg">امشِ ووجّه الكاميرا للأرض قدامك</p><button id="go" type="button" disabled>لحظة يجهز</button></section>
+<section class="sheet" id="rsheet" hidden role="dialog" aria-label="نسبة الفقع حولك"><header><span>نسبة الفقع حولك</span><button type="button" data-x>رجوع</button></header><canvas id="big"></canvas>
+<div class="row"><span>مكانك</span><b id="r1">–</b></div><div class="row"><span>أعلى نسبة حولك</span><b id="r2">–</b></div><p class="note" id="r3"></p></section>
+<section class="sheet" id="tsheet" hidden role="dialog" aria-label="مساري"><header><span>المكان اللي فحصته</span><button type="button" data-x>رجوع</button></header><div id="tm"></div><div class="row"><span>مشيت</span><b id="t1">–</b></div><div class="row"><span>فقع</span><b id="t2">–</b></div></section>
+<script>
+const $=i=>document.getElementById(i),AR=n=>Number(n).toLocaleString('ar-SA-u-nu-arab',{maximumFractionDigits:1}),CDN='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+const S=640,W={sess:null,ep:'',cells:new Map(),upd:'',here:null,head:null,pct:null,ms:0};
+// ---- private files
+async function files(){
+  let k=location.hash.slice(1);try{if(k)localStorage.setItem('wk',k);else k=localStorage.getItem('wk')||''}catch(e){}
+  if(!k)throw new Error('key');
+  const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const get=async f=>{const r=await fetch('f-5w8x2/'+f);if(!r.ok)throw new Error('net');const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))};
+  const [m,s]=await Promise.all([get('m.bin'),get('s.bin')]);const d=JSON.parse(new TextDecoder().decode(s));W.upd=d.updated;for(const c of d.cells)W.cells.set(ck(c[0],c[1]),c);return new Uint8Array(m);
+}
+const ck=(a,b)=>Math.round(a*10)+'_'+Math.round(b*10);
+const js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=b;document.head.appendChild(s)});
+async function infer(s,x){const t=new ort.Tensor('float32',x,[1,3,S,S]);const o=await s.run({x:t});return{h:o.hm.data,w:o.wh.data}}
+async function boot(){
+  const m=await files();await js(CDN+'ort.webgpu.min.js');ort.env.wasm.wasmPaths=CDN;ort.env.wasm.numThreads=1;ort.env.logLevel='error';
+  const x=new Float32Array(3*S*S);for(let i=0;i<x.length;i++)x[i]=((i*2654435761>>>0)%997)/997*.4+.3;
+  const wa=await ort.InferenceSession.create(m,{executionProviders:['wasm']});const a=await infer(wa,x);const t0=performance.now();await infer(wa,x);const tw=performance.now()-t0;W.sess=wa;W.ep='cpu';W.ms=tw;
+  if(navigator.gpu)try{ // use the graphics chip only if it is faster and gives the same answer
+    const g=await ort.InferenceSession.create(m,{executionProviders:['webgpu']});let b=await infer(g,x);let e=0;for(let i=0;i<a.h.length;i++)e=Math.max(e,Math.abs(a.h[i]-b.h[i]));
+    await infer(g,x);const t1=performance.now();await infer(g,x);const tg=performance.now()-t1;if(e<.03&&tg<tw*.9){W.sess=g;W.ep='gpu';W.ms=tg;wa.release&&wa.release()}
+  }catch(e){}
+}
+// ---- detection: two square tiles in turn, tracked across frames, one tone per truffle
+const cv=document.createElement('canvas');cv.width=cv.height=S;const cx=cv.getContext('2d',{willReadFrequently:true});
+const gc=document.createElement('canvas');const gx=gc.getContext('2d',{willReadFrequently:true});
+const T={tr:[],n:0,pv:null,show:null,dt:300};
+const need=()=>{const p=W.pct;return p==null?.55:p<20?.65:p>=45?.5:.55};
+function gray(v){const w=v.videoWidth,h=v.videoHeight,q=128/Math.max(w,h);gc.width=Math.round(w*q);gc.height=Math.round(h*q);gx.drawImage(v,0,0,gc.width,gc.height);const d=gx.getImageData(0,0,gc.width,gc.height).data,o=new Uint8Array(gc.width*gc.height);for(let i=0,p=0;i<o.length;i++,p+=4)o[i]=(d[p]*77+d[p+1]*150+d[p+2]*29)>>8;return{o,w:gc.width,h:gc.height,q}}
+function shift(a,b){const R=14;let best=1e18,X=0,Y=0;if(a.w!==b.w||a.h!==b.h)return[0,0];
+  for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){let s=0,n=0;for(let y=R;y<a.h-R;y+=3)for(let x=R;x<a.w-R;x+=3){s+=Math.abs(a.o[y*a.w+x]-b.o[(y+dy)*a.w+x+dx]);n++}
+    s=s/n+.02*(Math.abs(dx)+Math.abs(dy));if(s<best){best=s;X=dx;Y=dy}}return[X/a.q,Y/a.q]}
+async function pass(v){
+  const w=v.videoWidth,h=v.videoHeight;if(!w)return;const t=performance.now()/1000,sd=Math.min(w,h),k=T.n++%2,ox=w>h?k*(w-sd):0,oy=h>=w?k*(h-sd):0;
+  cx.drawImage(v,ox,oy,sd,sd,0,0,S,S);const g=gray(v),d=cx.getImageData(0,0,S,S).data,x=new Float32Array(3*S*S),N=S*S;for(let i=0,p=0;i<N;i++,p+=4){x[i]=d[p]/255;x[N+i]=d[p+1]/255;x[2*N+i]=d[p+2]/255}
+  const o=await infer(W.sess,x),G=S/8,M=G*G,z=sd/S,D=[];
+  for(let y=0;y<G;y++)for(let c=0;c<G;c++){const i=y*G+c,s=o.h[i];if(s<.3)continue;let pk=true;for(let a=-1;a<2&&pk;a++)for(let b=-1;b<2;b++){const Y=y+a,C=c+b;if(Y>=0&&C>=0&&Y<G&&C<G&&o.h[Y*G+C]>s){pk=false;break}}if(!pk)continue;
+    const X=(c+.5)*8,Y=(y+.5)*8;D.push({x0:ox+(X-o.w[i]*32)*z,y0:oy+(Y-o.w[M+i]*32)*z,x1:ox+(X+o.w[2*M+i]*32)*z,y1:oy+(Y+o.w[3*M+i]*32)*z,s})}
+  D.sort((a,b)=>b.s-a.s);
+  if(T.pv){const[dx,dy]=shift(T.pv,g);for(const q of T.tr){q.x+=dx;q.y+=dy}}T.pv=g;
+  for(const b of D){const X=(b.x0+b.x1)/2,Y=(b.y0+b.y1)/2,z2=Math.max(b.x1-b.x0,b.y1-b.y0);let bq=null,bd=Math.max(sd*.105,1.1*z2);for(const q of T.tr){const e=Math.hypot(q.x-X,q.y-Y);if(e<bd){bd=e;bq=q}}
+    if(!bq){bq={h:[],a:0,l:0};T.tr.push(bq)}if(bq.l!==t){bq.x=X;bq.y=Y;bq.w=b.x1-b.x0;bq.t=b.y1-b.y0;bq.h.push([t,b.s]);bq.l=t}}
+  const win=Math.max(2.6,T.dt*.009);
+  for(const q of T.tr){q.h=q.h.filter(e=>t-e[0]<win);const v3=q.h.map(e=>e[1]).sort((a,b)=>b-a);if(!q.a&&v3.length>=3&&(v3[0]+v3[1]+v3[2])/3>=need()){q.a=1;tone();mark()}q.m=v3[0]||0}
+  T.tr=T.tr.filter(q=>q.a?t-q.l<6:q.h.length);
+  const live=T.tr.filter(q=>q.a&&t-q.l<Math.max(1.3,T.dt*.005)).sort((a,b)=>b.m-a.m)[0];T.show=live||null;
+}
+let au=null;
+function tone(){if(!au)return;au.resume&&au.resume();const t=au.currentTime,o=au.createOscillator(),g=au.createGain();o.frequency.value=1250;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.015);g.gain.setValueAtTime(.5,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.3);if(navigator.vibrate)navigator.vibrate(150)}
+let bx=null;
+function paint(){
+  const c=$('ov'),v=$('cam'),r=Math.min(2,devicePixelRatio||1),w=c.clientWidth*r,h=c.clientHeight*r;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.clearRect(0,0,w,h);
+  const q=T.show;if(q&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight),X=(w-v.videoWidth*s)/2+q.x*s,Y=(h-v.videoHeight*s)/2+q.y*s,n=[X,Y,Math.max(56*r,q.w*s),Math.max(56*r,q.t*s)];
+    bx=bx&&bx.q===q?Object.assign(n.map((e,i)=>bx[i]+(e-bx[i])*.25),{q}):Object.assign(n,{q});const[x,y,a,b]=bx;g.strokeStyle='#EE7B3C';g.lineWidth=4*r;g.lineJoin='round';g.strokeRect(x-a/2,y-b/2,a,b);
+    g.font=`700 ${20*r}px "IBM Plex Sans Arabic",sans-serif`;g.textAlign='center';g.textBaseline='middle';const lw=78*r,lh=36*r,ly=Math.max(lh/2+8*r,y-b/2-lh/2-9*r);g.fillStyle='#EE7B3C';g.beginPath();g.roundRect?g.roundRect(x-lw/2,ly-lh/2,lw,lh,lh/2):g.rect(x-lw/2,ly-lh/2,lw,lh);g.fill();g.fillStyle='#1a0d06';g.fillText('فقعة',x,ly+r)}else bx=null;
+  const s=q?'فقعة قدامك':'يفحص الأرض';if($('st').textContent!==s)$('st').textContent=s;requestAnimationFrame(paint)}
+async function loop(){for(;;){const a=performance.now();if(!document.hidden)try{await pass($('cam'))}catch(e){}const d=performance.now()-a;T.dt=T.dt*.85+d*.15;if(T.n%6===0)$('sub').textContent='يفحص كل '+AR((T.dt/1000).toFixed(1))+' ثانية';await new Promise(r=>setTimeout(r,document.hidden?400:Math.max(12,120-d)))}}
+// ---- radar of truffle percentage
+const KM=40,col=s=>s>=60?'#FF6A2B':s>=45?'#EE8E3C':s>=30?'#C98F3E':s>=15?'#8F6A3C':s>0?'#5E4630':'#39271b';
+function radar(c,anim){const r=Math.min(3,devicePixelRatio||1),n=c.clientWidth*r;if(!n)return;if(c.width!==n)c.width=c.height=n;const g=c.getContext('2d'),R=n/2,p=W.here;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n);g.save();g.beginPath();g.arc(R,R,R-r,0,7);g.clip();g.fillStyle='rgba(26,13,6,.88)';g.fillRect(0,0,n,n);
+  const hd=(W.head||0)*Math.PI/180,k=(R-r)/KM;g.translate(R,R);g.rotate(-hd);
+  if(p){const cl=Math.cos(p[0]*Math.PI/180);for(let a=-5;a<=5;a++)for(let b=-6;b<=6;b++){const la=(Math.round(p[0]*10)+a)/10,lo=(Math.round(p[1]*10)+b)/10,q=W.cells.get(ck(la,lo));if(!q)continue;const x=(lo-p[1])*111.3*cl*k,y=-(la-p[0])*111.3*k,sw=11.13*cl*k,sh=11.13*k;g.fillStyle=col(q[2]);g.fillRect(x-sw/2+r*.6,y-sh/2+r*.6,sw-r*1.2,sh-r*1.2)}}
+  g.fillStyle='#FBF4E8';g.font=`700 ${Math.max(11*r,n*.055)}px "IBM Plex Sans Arabic",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.save();g.translate(0,-R*.86);g.rotate(hd);g.shadowColor='#1a0d06';g.shadowBlur=6*r;g.fillText('ش',0,0);g.restore();g.rotate(hd);
+  g.strokeStyle='rgba(251,244,232,.28)';g.lineWidth=r;for(const f of[.5]){g.beginPath();g.arc(0,0,R*f,0,7);g.stroke()}
+  if(anim&&g.createConicGradient){const a=performance.now()/1000%4/4*Math.PI*2,q=g.createConicGradient(a,0,0);q.addColorStop(0,'rgba(251,244,232,0)');q.addColorStop(.82,'rgba(251,244,232,0)');q.addColorStop(1,'rgba(251,244,232,.34)');g.fillStyle=q;g.beginPath();g.arc(0,0,R,0,7);g.fill()}
+  g.fillStyle='#FBF4E8';g.strokeStyle='#1a0d06';g.lineWidth=2*r;g.beginPath();if(W.head!=null){const u=n*.045;g.moveTo(0,-u*1.3);g.lineTo(u,u);g.lineTo(0,u*.45);g.lineTo(-u,u);g.closePath()}else g.arc(0,0,n*.035,0,7);g.fill();g.stroke();g.restore();g.strokeStyle='rgba(251,244,232,.75)';g.lineWidth=2*r;g.beginPath();g.arc(R,R,R-1.5*r,0,7);g.stroke()}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let lr=0;
+function radars(t){if(t-lr>60){lr=t;for(const i of['rs','ri','big']){const c=$(i);if(c.offsetParent!==null||c.clientWidth)radar(c,!calm)}}requestAnimationFrame(radars)}
+const DIR=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+function here(){const p=W.here,q=p&&W.cells.get(ck(p[0],p[1]));W.pct=q&&q[3]!==6?q[2]:null;$('pc').innerHTML=!p?'نحدد موقعك':W.pct==null?'برا التغطية':'هنا <b>'+AR(W.pct)+'٪</b>';$('r1').textContent=W.pct==null?(p?'برا التغطية':'–'):AR(W.pct)+'٪';
+  let B=null;if(p){const cl=Math.cos(p[0]*Math.PI/180);for(const c of W.cells.values()){const x=(c[1]-p[1])*111.3*cl,y=(c[0]-p[0])*111.3,d=Math.hypot(x,y);if(d<=KM&&c[3]!==6&&c[2]>0&&(!B||c[2]>B.s||c[2]===B.s&&d<B.d))B={s:c[2],d,x,y}}}
+  $('r2').textContent=!B?'–':B.s<=(W.pct||0)?'مكانك هو الأعلى':AR(B.s)+'٪، '+AR(Math.round(B.d))+' كم '+DIR[Math.round((Math.atan2(B.x,B.y)*180/Math.PI+360)/45)%8];
+  $('r3').textContent=(W.pct!=null&&W.pct<20?'نسبة مكانك ضعيفة، فالكاشف هنا متشدد أكثر':W.pct>=45?'نسبة مكانك عالية، فالكاشف هنا منتبه أكثر':'')+(W.upd?(W.pct!=null&&(W.pct<20||W.pct>=45)?'، ':'')+'النسب بتاريخ '+W.upd.split('-').reverse().map(x=>Number(x).toLocaleString('ar-SA-u-nu-arab',{useGrouping:false})).join('/'):'')}
+// ---- walked path
+const TK='wt-'+new Date().toISOString().slice(0,10);let P={p:[],m:[]};try{P=JSON.parse(localStorage.getItem(TK))||P}catch(e){}
+const sv=()=>{try{localStorage.setItem(TK,JSON.stringify(P))}catch(e){}},ds=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
+function gps(){navigator.geolocation&&navigator.geolocation.watchPosition(e=>{const c=e.coords,p=[c.latitude,c.longitude],o=W.here;W.here=p;W.acc=c.accuracy;if(!o||ck(...o)!==ck(...p)||ds(o,p)>200)here();if(c.accuracy<=30){const l=P.p[P.p.length-1];if(!l||ds(l,p)>=2){P.p.push(p);sv();draw()}}},()=>{$('pc').textContent='فعّل الموقع'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+function mark(){if(W.here&&W.acc<=30&&!P.m.some(m=>ds(m,W.here)<3)){P.m.push(W.here.slice());sv();draw()}}
+let mp=null,ly=null;
+function draw(){let d=0;for(let i=1;i<P.p.length;i++){const e=ds(P.p[i-1],P.p[i]);if(e<60)d+=e}$('t1').textContent=AR(Math.round(d))+' متر';$('t2').textContent=AR(P.m.length);if(!ly)return;ly.clearLayers();let s=[];const f=()=>{if(s.length>1)L.polyline(s,{color:'#EE7B3C',weight:7,opacity:.75}).addTo(ly);s=[]};P.p.forEach((p,i)=>{if(i&&ds(P.p[i-1],p)>=60)f();s.push(p)});f();for(const m of P.m)L.circleMarker(m,{radius:9,color:'#1a0d06',weight:2,fillColor:'#FBF4E8',fillOpacity:1}).addTo(ly);if(W.here)L.circleMarker(W.here,{radius:7,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(ly)}
+$('mine').onclick=async()=>{$('tsheet').hidden=false;draw();try{if(!window.L){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);await js('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')}if(!mp){mp=L.map('tm',{zoomControl:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Esri'}).addTo(mp);ly=L.layerGroup().addTo(mp)}mp.setView(W.here||[27.5,41.7],W.here?18:6);setTimeout(()=>mp.invalidateSize(),60);draw()}catch(e){}};
+$('rb').onclick=()=>{here();$('rsheet').hidden=false};document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
+function compass(){const f=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(h!=null)W.head=h};addEventListener('deviceorientationabsolute',f);addEventListener('deviceorientation',f)}
+let on=false;
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;au=au||new(window.AudioContext||window.webkitAudioContext)();au.resume&&au.resume();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)try{if(await D.requestPermission()==='granted')compass()}catch(e){}else compass();
+  let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){$('msg').textContent='الكاشف يحتاج الكاميرا، اسمح لها من إعدادات المتصفح وجرّب مرة ثانية';b.disabled=false;return}
+  const v=$('cam');v.srcObject=s;try{await v.play()}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  $('intro').hidden=true;for(const i of['rb','mine','foot'])$(i).hidden=false;here();gps();if(!on){on=true;paint();loop()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){const v=$('cam');v.play().catch(()=>{});try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
+requestAnimationFrame(radars);
+boot().then(()=>{$('go').disabled=false;$('go').textContent='شغّل الكاشف'},e=>{$('msg').textContent=e.message==='key'?'افتح الكاشف من الرابط الخاص كامل':'ما قدر يحمّل، تأكد من النت وحدّث الصفحة';$('go').hidden=true});
+</script>
+</body>
+</html>
