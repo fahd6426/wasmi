@@ -62,7 +62,7 @@ const $=i=>document.getElementById(i),AR=n=>Number(n).toLocaleString('ar-SA-u-nu
 const S=640,W={sess:null,ep:'',cells:new Map(),upd:'',here:null,head:null,pct:null,ms:0};
 // ---- private files
 async function files(){
-  let k=location.hash.slice(1);try{if(k)localStorage.setItem('wk',k);else k=localStorage.getItem('wk')||''}catch(e){}
+  let k=location.hash.slice(1).split('@')[0];try{if(k)localStorage.setItem('wk',k);else k=localStorage.getItem('wk')||''}catch(e){}
   if(!k)throw new Error('key');
   const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
@@ -137,7 +137,7 @@ function here(){const p=W.here;{const v=p?fv(p[0],p[1]):null;W.pct=v}$('pc').inn
 // ---- walked path
 const TK='wt-'+new Date().toISOString().slice(0,10);let P={p:[],m:[]};try{P=JSON.parse(localStorage.getItem(TK))||P}catch(e){}
 const sv=()=>{try{localStorage.setItem(TK,JSON.stringify(P))}catch(e){}},ds=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
-let gw=0;function gps(){if(gw)return;gw=1;navigator.geolocation&&navigator.geolocation.watchPosition(e=>{const c=e.coords,p=[c.latitude,c.longitude],o=W.here;W.here=p;W.acc=c.accuracy;me();if(!o||ck(...o)!==ck(...p)||ds(o,p)>200)here();if(c.accuracy<=30){const l=P.p[P.p.length-1];if(!l||ds(l,p)>=2){if(on){P.p.push(p);sv();draw()}}}},()=>{$('pc').textContent='فعّل الموقع';$('r1').textContent='فعّل الموقع'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+const AT=(location.hash.split('@')[1]||'').split(',').map(Number);const FX=AT.length>=2&&AT.every(isFinite)&&AT[0]?AT:null;let gw=0;function gps(){if(gw)return;gw=1;if(FX){W.here=[FX[0],FX[1]];W.acc=999;here();me();return}navigator.geolocation&&navigator.geolocation.watchPosition(e=>{const c=e.coords,p=[c.latitude,c.longitude],o=W.here;W.here=p;W.acc=c.accuracy;me();if(!o||ck(...o)!==ck(...p)||ds(o,p)>200)here();if(c.accuracy<=30){const l=P.p[P.p.length-1];if(!l||ds(l,p)>=2){if(on){P.p.push(p);sv();draw()}}}},()=>{$('pc').textContent='فعّل الموقع';$('r1').textContent='فعّل الموقع'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
 function mark(){if(W.here&&W.acc<=30&&!P.m.some(m=>ds(m,W.here)<3)){P.m.push(W.here.slice());sv();draw()}}
 let mp=null,ly=null;var on=false;
 function draw(){let d=0;for(let i=1;i<P.p.length;i++){const e=ds(P.p[i-1],P.p[i]);if(e<60)d+=e}$('t1').textContent=AR(Math.round(d))+' متر';$('t2').textContent=AR(P.m.length);if(!ly)return;ly.clearLayers();let s=[];const f=()=>{if(s.length>1)L.polyline(s,{color:'#EE7B3C',weight:7,opacity:.75}).addTo(ly);s=[]};P.p.forEach((p,i)=>{if(i&&ds(P.p[i-1],p)>=60)f();s.push(p)});f();for(const m of P.m)L.circleMarker(m,{radius:9,color:'#1a0d06',weight:2,fillColor:'#FBF4E8',fillOpacity:1}).addTo(ly);if(W.here)L.circleMarker(W.here,{radius:7,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(ly)}
@@ -153,7 +153,7 @@ function mkFine(){return new(L.GridLayer.extend({createTile(c,done){const S=this
   Promise.all(J.map(q=>chl(...q))).then(Q=>{Q.forEach((d,n)=>{if(!d)return;const[a,b]=J[n],at=(i,j)=>i<0||j<0||i>1199||j>1199?0:d[(i*1200+j)>>2]>>(((i*1200+j)&3)*2)&3,i0=Math.max(0,Math.floor((a+1-nw.lat)*1200)-1),i1=Math.min(1199,Math.ceil((a+1-se.lat)*1200)+1),j0=Math.max(0,Math.floor((nw.lng-b)*1200)-1),j1=Math.min(1199,Math.ceil((se.lng-b)*1200)+1);
     for(const k of[1,2]){g.strokeStyle=k===1?'#FFD84D':'#38A3FF';g.lineWidth=k===1?(c.z>=14?3:1.6):(c.z>=14?6:3.4);g.lineCap='round';g.beginPath();for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(at(i,j)!==k)continue;const x=X(b+(j+.5)/1200),y=Y(a+1-(i+.5)/1200);let m=0;for(const[di,dj]of[[0,1],[1,0],[1,1],[1,-1]]){const q=at(i+di,j+dj);if(!q||q>2||di&&dj&&(at(i+di,j)||at(i,j+dj)))continue;if(k===2&&q===1)continue;g.moveTo(x,y);g.lineTo(X(b+(j+dj+.5)/1200),Y(a+1-(i+di+.5)/1200));m=1}if(!m){g.moveTo(x,y);g.lineTo(x+.1,y)}}g.stroke()}});done(null,t)});return t}}))({minZoom:10,maxZoom:17,updateWhenZooming:false})}
 function nums(){if(!pt)return;const z=pm.getZoom();pt.clearLayers();if(z>=10){if(pm.hasLayer(pr))pm.removeLayer(pr)}else if(!pm.hasLayer(pr))pr.addTo(pm);$('lg2').hidden=z<12;$('zh').hidden=z>=12;if(z!==9)return;const b=pm.getBounds();for(const c of W.cells.values())if(c[2]&&b.contains([c[0],c[1]]))L.tooltip([c[0],c[1]],{permanent:true,direction:'center',className:'pl',content:AR(c[2])+'٪'}).addTo(pt)}
-function me(){if(!pm||!W.here)return;if(yo)yo.setLatLng(W.here);else{yo=L.circleMarker(W.here,{radius:8,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(pm);pm.setView(W.here,9)}}
+function me(){if(!pm||!W.here)return;if(yo)yo.setLatLng(W.here);else{yo=L.circleMarker(W.here,{radius:8,color:'#fff',weight:3,fillColor:'#2b7de9',fillOpacity:1}).addTo(pm);pm.setView(W.here,FX&&FX[2]||9)}}
 async function openR(){$('rsheet').hidden=false;gps();here();try{await lf();if(!pm){pm=L.map('pm',{zoomControl:false,preferCanvas:true}).setView(W.here||[28.3,43.5],W.here?9:6);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:17,attribution:'Esri'}).addTo(pm);pr=L.layerGroup().addTo(pm);pt=L.layerGroup().addTo(pm);cells();(W.F?Promise.resolve():new Promise(r=>{const t=setInterval(()=>{if(W.F){clearInterval(t);r()}},300)})).then(()=>mkFine().addTo(pm));pm.on('moveend',nums);pm.on('click',e=>{const q=fv(e.latlng.lat,e.latlng.lng);$('rt').hidden=false;$('r0').textContent=q==null?'برا التغطية':AR(q)+'٪'})}setTimeout(()=>{pm.invalidateSize();me();nums()},60)}catch(e){$('r3').textContent='الخريطة تحتاج نت'}}
 $('bgo').onclick=()=>{const b=W.best;if(!b||!pm)return;pm.setView([b.la,b.lo],13)};$('rb').onclick=openR;$('ro').onclick=openR;document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.sheet').hidden=true);
 function compass(){const f=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:e.absolute&&e.alpha!=null?360-e.alpha:null;if(h!=null)W.head=h};addEventListener('deviceorientationabsolute',f);addEventListener('deviceorientation',f)}
@@ -163,7 +163,7 @@ $('go').onclick=async()=>{const b=$('go');b.disabled=true;au=au||new(window.Audi
   const v=$('cam');v.srcObject=s;try{await v.play()}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   $('intro').hidden=true;for(const i of['rb','mine','foot'])$(i).hidden=false;here();gps();if(!on){on=true;paint();loop()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on){const v=$('cam');v.play().catch(()=>{});try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}});
-requestAnimationFrame(radars);
+requestAnimationFrame(radars);if(FX)openR();
 boot().then(()=>{$('go').disabled=false;$('go').textContent='شغّل الكاشف'},e=>{$('msg').textContent=e.message==='key'?'افتح الكاشف من الرابط الخاص كامل':'ما قدر يحمّل، تأكد من النت وحدّث الصفحة';$('go').hidden=true});
 </script>
 </body>
