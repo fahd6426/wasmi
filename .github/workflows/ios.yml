@@ -31,7 +31,7 @@ jobs:
         working-directory: native/ios/App
         run: |
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/b.log 2>&1; r=$?; grep -E "error:|warning: .*ShareVC|BUILD" $RUNNER_TEMP/b.log | sort -u | tail -30; exit $r
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/b.log 2>&1 && r=0 || r=1; grep -E "error:|warning: .*ShareVC|BUILD" $RUNNER_TEMP/b.log | sort -u | tail -30 || true; [ $r = 0 ] || tail -30 $RUNNER_TEMP/b.log; exit $r
       - name: تشغيل بالمحاكي وتصوير
         working-directory: native
         run: |
