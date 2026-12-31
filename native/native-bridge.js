@@ -63,6 +63,8 @@
     killAll();
     try { (JSON.parse(localStorage.getItem('w_bgw') || '[]')).forEach(function (id) { BG && BG.removeWatcher({ id: id }).catch(function () {}); }); localStorage.setItem('w_bgw', '[]'); } catch (e) {}
     function pos(l) { return { coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, altitude: l.altitude, altitudeAccuracy: l.altitudeAccuracy, heading: l.bearing, speed: l.speed }, timestamp: l.time || Date.now() }; }
+    /* المراقبات بكاباستور ترجّع الرقم مباشرة، مو وعد */
+    function idP(x) { return x && x.then ? x : Promise.resolve(x); }
     function stopW(w) {
       if (w.bg) { var b = w.bg; w.bg = null; BG.removeWatcher({ id: b }).catch(function () {}); }
       if (w.fg) { var f = w.fg; w.fg = null; G.clearWatch({ id: f }).catch(function () {}); }
@@ -71,13 +73,13 @@
     function startW(w, mode) {
       if (w.mode === mode || w.dead) return; stopW(w); w.mode = mode;
       if (mode === 'bg' && BG) {
-        BG.addWatcher({ backgroundTitle: 'قارمن وسمي شغال', backgroundMessage: 'يسجّل جرتك ويوجّهك وأنت بالبر', requestPermissions: true, stale: false, distanceFilter: 3 },
-          function (l, e) { if (w.mode !== 'bg') return; L0('bg ' + (e ? e.code + ' ' + e.message : 'loc')); if (e) { if (w.err) w.err(errOf(e)); return; } if (l) w.ok(pos(l)); })
+        idP(BG.addWatcher({ backgroundTitle: 'قارمن وسمي شغال', backgroundMessage: 'يسجّل جرتك ويوجّهك وأنت بالبر', requestPermissions: true, stale: false, distanceFilter: 3 },
+          function (l, e) { if (w.mode !== 'bg') return; L0('bg ' + (e ? e.code + ' ' + e.message : 'loc')); if (e) { if (w.err) w.err(errOf(e)); return; } if (l) w.ok(pos(l)); }))
           .then(function (id) { if (w.mode === 'bg') { w.bg = id; saveIds(); } else BG.removeWatcher({ id: id }).catch(function () {}); });
       } else if (G) {
-        G.watchPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }, function (p, e) {
+        idP(G.watchPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }, function (p, e) {
           if (w.mode !== 'fg') return; L0('fg ' + (e ? e.code + ' ' + e.message : 'loc')); if (e) { if (w.err) w.err(errOf(e)); return; } if (p) w.ok({ coords: p.coords, timestamp: p.timestamp });
-        }).then(function (id) { if (w.mode === 'fg') w.fg = id; else G.clearWatch({ id: id }).catch(function () {}); });
+        })).then(function (id) { if (w.mode === 'fg') w.fg = id; else G.clearWatch({ id: id }).catch(function () {}); });
       }
     }
     function want() { return keep() && BG ? 'bg' : 'fg'; }
