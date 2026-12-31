@@ -14,3 +14,11 @@
 @keyframes mnin{from{opacity:0}}
 @media(min-width:700px){#mn .g{display:grid;grid-template-columns:1fr 1fr;gap:0 44px}#mn nav{padding-top:12vh}#mn nav a{min-height:64px;font-size:28px}}
 @media(prefers-reduced-motion:reduce){#mn nav{animation:none}}
+
+/* شريط تحميل التطبيق */
+#ab{position:fixed;z-index:69;top:0;inset-inline:0;display:flex;align-items:center;gap:11px;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;background:#2b190e;box-shadow:0 1px 0 rgba(250,235,210,.16);color:#FAF3E6;font-family:Tajawal,sans-serif;line-height:1.35;box-sizing:border-box}
+#ab img{flex:none;width:40px;height:40px;border-radius:10px}#ab div{flex:1;min-width:0}#ab b,#ab small{white-space:nowrap}#ab b{display:block;font-size:16.5px;font-weight:800}#ab small{display:block;font-size:13.5px;color:#d8c6ad}
+#ab a{flex:none;display:flex;align-items:center;min-height:44px;padding:3px 20px 0;border-radius:30px;background:#e3a850;color:#2b190e;font-size:16px;font-weight:800;text-decoration:none}
+#ab button{flex:none;width:40px;height:44px;margin-inline-end:-8px;border:0;background:none;color:#d8c6ad;font-size:17px;cursor:pointer}#ab :focus-visible{outline:3px solid #FAF3E6;outline-offset:2px}
+.hab #mn{top:calc(72px + env(safe-area-inset-top))}.hab #mn[open]{z-index:71}.hab #bk{margin-top:60px}
+@media(max-width:360px){#ab img{display:none}}
