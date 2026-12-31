@@ -55,7 +55,7 @@
   if (geo && (BG || G)) {
     var W = {}, n = 0;
     /* سجل للمحاكي بس */
-    function L0(s) { if (!window.__TOUR) return; var e = document.getElementById('wLog'); if (!e) { e = document.createElement('div'); e.id = 'wLog'; e.style.cssText = 'position:fixed;left:6px;right:6px;top:45%;z-index:2147483647;background:#000c;color:#0f0;font:12px/1.35 monospace;direction:ltr;text-align:left;padding:6px;pointer-events:none'; (document.body || document.documentElement).appendChild(e); } e.innerHTML += '<div>' + Math.round(performance.now() / 100) / 10 + ' ' + String(s).slice(0, 90) + '</div>'; }
+    function L0(s) { if (!window.__TOUR) return; console.log('L0 ' + s); var e = document.getElementById('wLog'); if (!e) { e = document.createElement('div'); e.id = 'wLog'; e.style.cssText = 'position:fixed;left:6px;right:6px;top:45%;z-index:2147483647;background:#000c;color:#0f0;font:12px/1.35 monospace;direction:ltr;text-align:left;padding:6px;pointer-events:none'; (document.body || document.documentElement).appendChild(e); } e.innerHTML += '<div>' + Math.round(performance.now() / 100) / 10 + ' ' + String(s).slice(0, 90) + '</div>'; }
     function keep() { try { return !!(window.__wasmiiKeepGPS && window.__wasmiiKeepGPS()); } catch (e) { return false; } }
     // أي مراقب خلفية بقى معلّق من صفحة قبل: نشيله (هذا اللي يخلي سهم الموقع باقي)
     function saveIds() { try { var a = []; Object.keys(W).forEach(function (k) { if (W[k].bg) a.push(W[k].bg); }); localStorage.setItem('w_bgw', JSON.stringify(a)); } catch (e) {} }
@@ -83,15 +83,15 @@
     function want() { return keep() && BG ? 'bg' : 'fg'; }
     geo.watchPosition = function (ok, err) {
       var id = ++n, w = W[id] = { ok: ok, err: err };
-      startW(w, want());
+      L0('watch hidden=' + document.hidden); startW(w, want());
       w.ok = function (p) { w.got = 1; ok(p); };
       function one() { if (G) G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 }).then(function (p) { L0('once ok'); if (!w.dead) w.ok({ coords: p.coords, timestamp: p.timestamp }); }).catch(function (e) { L0('once ' + ((e && (e.code + ' ' + e.message)) || e)); }); }
       one();
       /* ما وصل موقع: نعيد تشغيل المراقب من جديد (يصير إذا بقى معلّق من صفحة قبل) */
-      var tr = 0, rt = setInterval(function () { if (w.dead || w.got || ++tr > 6) return clearInterval(rt); if (document.hidden) return; L0('retry ' + tr + ' ' + w.mode); var m = want(); stopW(w); setTimeout(function () { if (!w.dead && !w.got) { startW(w, m); one(); } }, 400); }, 5000);
+      var tr = 0, rt = setInterval(function () { if (w.dead || w.got || ++tr > 6) return clearInterval(rt); L0('tick ' + document.hidden); if (document.hidden) return; L0('retry ' + tr + ' ' + w.mode); var m = want(); stopW(w); setTimeout(function () { if (!w.dead && !w.got) { startW(w, m); one(); } }, 400); }, 5000);
       return id;
     };
-    geo.clearWatch = function (id) { var w = W[id]; if (!w) return; w.dead = 1; stopW(w); delete W[id]; saveIds(); };
+    geo.clearWatch = function (id) { L0('clear ' + id); var w = W[id]; if (!w) return; w.dead = 1; stopW(w); delete W[id]; saveIds(); };
     // كل ثانيتين: لو بدأ تسجيل أو توجيه نحوّل للخلفية، ولو وقف نرجع للعادي
     setInterval(function () { var m = want(); Object.keys(W).forEach(function (k) { if (W[k].mode && W[k].mode !== m && !document.hidden) startW(W[k], m); }); }, 2000);
     var AP = P.App, paused = false;
