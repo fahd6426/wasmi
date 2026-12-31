@@ -32,7 +32,7 @@
   setTimeout(function () { fetch('/route/hz.json').then(function (r) { return r.json(); }).then(function (d) { hz = new H(d); root.wHazT = hz; pts = d.p.map(function (q) { return { la: q[1], lo: q[2] }; }); }).catch(function () {}); }, 3500);
   var T = ['دحل', 'قليب', 'جرف عالي', 'كهف', 'حفرة منجم', 'أرض رطبة', 'موية', 'وجه الطعس الناعم', 'نزلة طعس قوية'], SAY = { 5: ['انتبه، قدامك أرض رطبة، لف عنها', 'wet'], 6: ['انتبه، قدامك موية، لف عنها', 'wet'], 7: ['انتبه، قدامك وجه الطعس، لف عنه', 'dune'] };
   root.wAhead = function (p, c) {
-    if (!hz || NV.ms || busy) return; if (!G0 && root.wGround) { G0 = root.wGround; G0.haz = function (s, w, n, e) { return pts.filter(function (q) { return q.la > s && q.la < n && q.lo > w && q.lo < e; }); }; } var sp = c.speed != null && c.speed >= 0 ? c.speed : 0, q = { la: p.la, lo: p.lo, t: p.t || Date.now() }, b = hz.look(q, sp); if (!b && G0 && hz.hd && sp > .8 && sp <= 34) b = G0.look(q, hz.hd, sp); if (!b) return;
+    if (!hz || NV.ms || busy || (root.wPay && !wPay.safe())) return; if (!G0 && root.wGround) { G0 = root.wGround; G0.haz = function (s, w, n, e) { return pts.filter(function (q) { return q.la > s && q.la < n && q.lo > w && q.lo < e; }); }; } var sp = c.speed != null && c.speed >= 0 ? c.speed : 0, q = { la: p.la, lo: p.lo, t: p.t || Date.now() }, b = hz.look(q, sp); if (!b && G0 && hz.hd && sp > .8 && sp <= 34) b = G0.look(q, hz.hd, sp); if (!b) return;
     var t = p.t || Date.now(); if (t - hz.last < 8000) return; busy = 1;
     /* ماشي على طريق: الطريق مار جنبها أصلاً، ما نزعجه إلا إذا هي بوسط خطه */
     (root.wNear ? wNear(p) : Promise.reject()).then(function (n) { return n; }, function () { return {}; }).then(function (n) {

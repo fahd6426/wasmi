@@ -38,7 +38,7 @@
   G.mark = function (id, t) { mute[id] = t; };
   /* خط بر يلف عن الموية والرطوبة ووجوه الطعوس والجبال والقلبان. يرجع null إذا المستقيم سالك أو ما لقى */
   G.path = function (a, b, force) {
-    if (!G.wet && !G.ter) return null; var c = Math.cos((a.la + b.la) / 2 * R), dist = Math.hypot((a.la - b.la) * 110574, (a.lo - b.lo) * 111320 * c); if (dist < 200 || dist > 90000) return null;
+    if (root.wPay && !wPay.safe()) return null; if (!G.wet && !G.ter) return null; var c = Math.cos((a.la + b.la) / 2 * R), dist = Math.hypot((a.la - b.la) * 110574, (a.lo - b.lo) * 111320 * c); if (dist < 200 || dist > 90000) return null;
     var pad = Math.max(16, Math.round(dist / 66 * .35)), xa = Math.min(gx(a.lo), gx(b.lo)) - pad, xb = Math.max(gx(a.lo), gx(b.lo)) + pad, ya = Math.min(gy(a.la), gy(b.la)) - pad, yb = Math.max(gy(a.la), gy(b.la)) + pad, F = Math.max(1, Math.ceil(Math.max(xb - xa, yb - ya) / 420)), w = Math.ceil((xb - xa + 1) / F), h = Math.ceil((yb - ya + 1) / F), N = w * h, C = new Float32Array(N), x, y, i, j, v, u;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var m = 1; for (j = 0; j < F; j++) for (i = 0; i < F; i++) { var px = xa + x * F + i, py = ya + y * F + j; v = wv(px, py); if (v === 2) m = Math.max(m, 900); else if (v === 1) m = Math.max(m, 60); u = tv(px, py); if (u === 9) m = Math.max(m, F > 2 ? 40 : 300); else if (u === 10) m = Math.max(m, 4); else if (u) m = Math.max(m, F > 2 ? 3 : 14); } C[y * w + x] = m; }
     /* نبعد شوي عن حافة الموية والرطب */
@@ -98,10 +98,10 @@
     return new Promise(function (ok) { cv.toBlob(function (b) { b.arrayBuffer().then(function (a) { ok({ data: a }); }); }); });
   }
   function layer() {
-    if (!window.NV || !NV.map || !NV.map._do) { setTimeout(layer, 1500); return; }
+    if (root.wPay && !wPay.safe()) return; if (!window.NV || !NV.map || !NV.map._do) { setTimeout(layer, 1500); return; }
     NV.map._do(function () { var g = NV.map.g; if (!on) { on = 1; maplibregl.addProtocol('wgr', function (q) { var a = /(\d+)\/(\d+)\/(\d+)/.exec(q.url); return tile(+a[1], +a[2], +a[3]); }); }
       if (g.getSource('wgr')) { try { g.getSource('wgr').setTiles(['wgr://{z}/{x}/{y}?' + Date.now()]); } catch (e) {} return; }
       g.addSource('wgr', { type: 'raster', tiles: ['wgr://{z}/{x}/{y}'], tileSize: 256, minzoom: 9, maxzoom: 14 }); g.addLayer({ id: 'wgr', type: 'raster', source: 'wgr', minzoom: 9, paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, g.getLayer('ov') ? 'ov' : undefined); });
   }
-  setTimeout(start, 2500);
+  setTimeout(start, 2500); window.addEventListener('wpay', layer);
 })(typeof window !== 'undefined' ? window : globalThis);

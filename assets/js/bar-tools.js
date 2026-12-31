@@ -86,6 +86,7 @@
   function gxPut(a) { try { localStorage.setItem('w_gpx', JSON.stringify(a)); return true; } catch (e) { return false; } }
   function len(p) { var s = 0; for (var i = 1; i < p.length; i++) s += gpsHav({ la: p[i - 1][0], lo: p[i - 1][1] }, { la: p[i][0], lo: p[i][1] }); return s; }
   function gpx(msg) {
+    if (window.wPay && !wPay.has('darb')) { wPay.need('darb', function () { gpx(msg); }); return; }
     var a = gx();
     show('ملفات المسارات GPX', (msg ? '<p style="color:#9fe0a8">' + msg + '</p>' : '<p>افتح مسار جاي من جهاز قارمن أو أي برنامج رحلات وامش عليه، أو صدّر جرتك لها.</p>')
       + '<button class="big" id="gxO">📂 افتح ملف GPX</button><div class="two"><button class="big g" id="gxT">صدّر جرتي</button><button class="big g" id="gxP">صدّر أماكني</button></div><input type="file" id="gxF" style="display:none"><div style="height:10px"></div>'
@@ -169,7 +170,7 @@
         var n = wOff.need(r[3]), s = wOff.size(n); return '<div class="rw"><span class="e">' + r[0] + '</span><span class="tt"><b>' + r[1] + '</b><small>' + r[2] + '</small></span>' + (n.length ? '<button class="go" data-i="' + i + '">نزّل ' + mb(s) + ' ميقا</button>' : '<b style="flex:none;color:#7fdc8c">موجودة ✓</b>') + '</div>';
       }).join('');
       var l = wOff.list(); if (l.length) h += '<p style="margin:14px 0 0">عندك الحين ' + mb(wOff.size(l)) + ' ميقا محفوظة.</p><button class="big g" id="ofD">احذف الخرائط المحفوظة</button>';
-      h += '<p style="margin:12px 0 0;font-size:13.5px">' + (window.wRoute ? 'حساب الطريق والتضاريس موجودة داخل التطبيق وتشتغل بدون نت.' : 'القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.') + '</p>';
+      h += '<p style="margin:12px 0 0;font-size:13.5px">' + (window.wRoute ? 'حساب الطريق والتضاريس داخل التطبيق وتشتغل بدون نت' + (window.wPay && !wPay.has('darb') ? '، والتنزيل ضمن درب وسمي الكامل' : '') : 'القمر الصناعي وحساب الطريق يحتاجون نت. بدون نت يوجهك بخط مستقيم أو على جرتك.') + '</p>';
       show('الخريطة بدون نت', h);
       each('.go', function (x) { x.onclick = function () { load(o[+x.dataset.i]); }; });
       if ($('ofI')) $('ofI').onclick = function () { localStorage.setItem('w_ofs', on ? '0' : '1'); off(); };
@@ -177,6 +178,7 @@
     });
   }
   function load(r) {
+    if (window.wPay && !wPay.has('darb')) { wPay.need('darb', function () { load(r); }); return; }
     var n = wOff.need(r[3]), ctl = {};
     show('ننزّل: ' + r[1], '<div style="height:14px;border-radius:9px;background:rgba(250,243,230,.12);overflow:hidden"><i id="ofB" style="display:block;height:100%;width:0;background:#dca24e;transition:width .3s"></i></div><p id="ofT" style="margin:12px 0 0">٠٪ · خل ' + (window.Capacitor ? 'التطبيق مفتوح' : 'الصفحة مفتوحة') + ' لين يخلص</p><button class="big g" id="ofX">وقّف</button>');
     $('ofX').onclick = function () { ctl.stop = 1; off(); };
@@ -204,7 +206,7 @@
   /* رسالة القارمن: نصها من data/notice.json بالموقع، فنغيّرها أو نوقفها بدون تحديث للتطبيق. تطلع مرة وحدة لكل رسالة */
   var ntc = null, ntOk = !window.Capacitor;
   if (window.Capacitor) fetch('/data/notice.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
-    var g = j && j.garmin; if (g && g.on && Date.now() < Date.parse(g.until) && localStorage.getItem('w_ntc') !== String(g.id)) ntc = g;
+    var g = j && j[window.wPay ? 'garmin13' : 'garmin']; if (g && g.on && Date.now() < Date.parse(g.until) && localStorage.getItem('w_ntc') !== String(g.id)) ntc = g;
   }).catch(function () {}).then(function () { ntOk = true; });
   function esc(t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function notice(g) {

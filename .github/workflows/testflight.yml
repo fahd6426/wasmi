@@ -10,6 +10,8 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      FAQA_KEY: ${{ secrets.FAQA_KEY }}
+      NEED_KEY: '1'
     steps:
       - uses: actions/checkout@v4
       - name: اختيار Xcode 26
@@ -63,7 +65,7 @@ jobs:
             -allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
-            MARKETING_VERSION=1.2.1 CURRENT_PROJECT_VERSION=${{ github.run_number }} archive | tail -40
+            MARKETING_VERSION=1.3.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} archive | tail -40
       - name: إضافة صلاحية الإشعارات للتوقيع
         run: |
           A=$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app

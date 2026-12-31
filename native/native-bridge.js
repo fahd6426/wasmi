@@ -149,7 +149,7 @@
         var pf = prefs();
         list = list.filter(function (x) { return x.id >= 900 ? pf.r : x.id >= 300 ? pf.n : pf.m; });
         return LN.getPending().then(function (p) {
-          var old = (p.notifications || []).map(function (x) { return { id: x.id }; });
+          var old = (p.notifications || []).filter(function (x) { return x.id !== 7100; }).map(function (x) { return { id: x.id }; });
           return (old.length ? LN.cancel({ notifications: old }) : Promise.resolve()).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
         });
       });
@@ -167,6 +167,9 @@
     setTimeout(function () { if (document.hidden) return; o.at = Date.now(); o.n = 0; try { localStorage.setItem('w_rv', JSON.stringify(o)); } catch (e) {} RV.requestReview().catch(function () {}); }, 9000);
   })();
   window.wNotif = {
+    /* موعد الفقع في الديرة اللي اختارها المستخدم */
+    due: function (o) { if (!LN) return; var k = o ? o.n + '|' + o.at : '', w = ''; try { w = localStorage.getItem('w_due') || ''; } catch (e) {} if (w === k) return;
+      LN.checkPermissions().then(function (r) { if (r.display !== 'granted') return; try { localStorage.setItem('w_due', k); } catch (e) {} return LN.cancel({ notifications: [{ id: 7100 }] }).catch(function () {}).then(function () { if (o && o.at > Date.now()) return LN.schedule({ notifications: [{ id: 7100, title: 'حان موعد الفقع في ' + o.n, body: 'اطّلع على خريطة الفقع في منطقتك', schedule: { at: new Date(o.at), allowWhileIdle: true }, extra: { url: '/faqa.html#map' } }] }); }); }).catch(function () {}); },
     prefs: prefs, set: function (k, v) { var p = prefs(); p[k] = v ? 1 : 0; try { localStorage.setItem('w_np', JSON.stringify(p)); } catch (e) {} clearTimeout(this._t); this._t = setTimeout(scheduleAll, 500); },
     state: function (cb) { if (!LN) return cb('none'); LN.checkPermissions().then(function (r) { cb(r.display); }).catch(function () { cb('none'); }); },
     ask: function (cb) {
@@ -197,7 +200,7 @@
     PN.addListener('registration', function (k) {
       var v = (k && k.value) || '', o = {}; try { o = JSON.parse(localStorage.getItem('w_pt') || '{}'); } catch (e) {}
       if (!v || (o.v === v && Date.now() - o.at < 20 * 864e5)) return;
-      fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: v, ver: '1.2.1' }) })
+      fetch('https://enormous-anteater.pikapod.net/webhook/wasmi-push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: v, ver: '1.3.0' }) })
         .then(function (r) { if (r.ok) try { localStorage.setItem('w_pt', JSON.stringify({ v: v, at: Date.now() })); } catch (e) {} }).catch(function () {});
     });
     PN.addListener('pushNotificationActionPerformed', function (e) {

@@ -23,10 +23,12 @@
   Mem.prototype.getKey = function () { return this.k; };
   Mem.prototype.getBytes = function (o, l) { return Promise.resolve({ data: this.b.slice(o, o + l) }); };
   var arch = {};
+  /* التطبيق: الخرائط المحفوظة ضمن درب وسمي الكامل، واللي نزّلها قبل يبقى له */
+  function lk(k) { try { return k !== 'base' && !!window.wPay && !wPay.safe() && localStorage.getItem('w_gf') !== '1'; } catch (e) { return false; } }
   function open(k) {
     if (arch[k]) return arch[k];
     return arch[k] = haveP.then(function () {
-      if (!have[k]) return null; return tx('readonly', function (s) { return s.get(k); });
+      if (!have[k] || lk(k)) return null; return tx('readonly', function (s) { return s.get(k); });
     }).catch(function () { return null; }).then(function (b) {
       if (b) return (b.arrayBuffer ? b.arrayBuffer() : Promise.resolve(b)).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); });
       var net = function () { return new pmtiles.PMTiles(new pmtiles.FetchSource(HOST + k + '.pmtiles' + (HK ? '?k=' + HK : ''))); };
@@ -55,7 +57,7 @@
     return haveP.then(function () {
       if (arch[k]) return arch[k];
       if (k === 'sbase') return arch[k] = fetch('/maps/sat.pmtiles').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); }).catch(function (e) { delete arch[k]; throw e; });
-      if (!have[k]) throw new Error('none');
+      if (!have[k] || lk(k)) throw new Error('none');
       return arch[k] = tx('readonly', function (s) { return s.get(k); }).then(function (b) { return b.arrayBuffer ? b.arrayBuffer() : b; }).then(function (a) { return new pmtiles.PMTiles(new Mem(k, a)); });
     }).then(function (p) { return p.getZxy(z, x, y); }).then(function (r) { if (!r) throw new Error('none'); return { data: new Uint8Array(r.data) }; });
   }
@@ -263,7 +265,7 @@ refresh: function () { var g = this.g; this._do(function () { if (!g.getLayer('o
     ready: function () { return Promise.all([haveP, index(), sIndex()]).then(function () { return !!idx; }); }, cellsIn: cellsIn, all: function () { return Object.keys(idx.cells); }, has: function (k) { return !!have[k]; },
     list: function () { return Object.keys(have); }, size: function (a) { return a.reduce(function (s, k) { return s + size1(k); }, 0); },
     /* صور القمر لنفس المناطق */
-    sat: function (a) { return sx ? a.filter(function (k) { return k in sx.cells; }).map(function (k) { return 's' + k; }) : []; }, satAt: function (la, lo) { var m = merc(la, lo); return !!have['s' + Math.floor(m[0] * 256) + '_' + Math.floor(m[1] * 256)]; }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
+    sat: function (a) { return sx ? a.filter(function (k) { return k in sx.cells; }).map(function (k) { return 's' + k; }) : []; }, satAt: function (la, lo) { var m = merc(la, lo); if (lk('s')) return false; return !!have['s' + Math.floor(m[0] * 256) + '_' + Math.floor(m[1] * 256)]; }, need: function (a) { return ['base'].concat(a).filter(function (k, i, l) { return !have[k] && l.indexOf(k) === i; }); },
     get: function (list, prog, ctl) { var i = 0, tot = this.size(list) || 1, done = 0;
       function one() { if (ctl && ctl.stop) return Promise.reject('stop'); if (i >= list.length) return Promise.resolve(); var k = list[i++];
         return fetch(k.charAt(0) === 's' ? SH + k.slice(1) + '.pmtiles?v=' + sx.v + (HK ? '&k=' + HK : '') : (k === 'base' && window.Capacitor ? '/maps/' : HOST) + k + '.pmtiles?v=' + idx.v + (HK ? '&k=' + HK : '')).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return tx('readwrite', function (s) { return s.put(b, k); }); }).then(function () { have[k] = 1; delete arch[k]; done += size1(k); prog(done / tot); return one(); }); }

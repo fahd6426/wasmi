@@ -47,7 +47,7 @@
   function sms(m, n) { return 'sms:' + (n || '') + '&body=' + encodeURIComponent('أنا ضايع بالبر، هذا موقعي:\n' + m.la.toFixed(5) + ', ' + m.lo.toFixed(5) + '\nhttps://maps.google.com/?q=' + m.la.toFixed(5) + ',' + m.lo.toFixed(5)); }
   function lost() {
     var m = me(); if (!m) { wBar.show('أنا ضايع', '<p>نحدد موقعك، اطلع بمكان مكشوف للسماء</p>'); setTimeout(function () { if (me()) lost(); }, 3000); return; }
-    lostOn = 1; watchNet(); wBar.show('أنا ضايع', '<p>لا تخاف، نشوف أقرب مخرج لك</p>');
+    lostOn = 1; if (window.wPay) wPay.sos(); watchNet(); wBar.show('أنا ضايع', '<p>لا تخاف، نشوف أقرب مخرج لك</p>');
     Promise.all([wNear(m).catch(function () { return {}; }), town(m)]).then(function (r) {
       var n = r[0] || {}, t = r[1], go = [], h = '<div class="co"><span dir="ltr">' + m.la.toFixed(5) + ', ' + m.lo.toFixed(5) + '</span><small>موقعك، وصّله للي يساعدك</small></div>';
       function add(e, a, s, f) { h += row(e, a, s, go.length); go.push(f); }

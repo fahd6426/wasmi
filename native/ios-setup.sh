@@ -8,7 +8,7 @@ set_s CFBundleDisplayName "وسمي"
 set_s CFBundleDevelopmentRegion "ar"
 set_s NSLocationWhenInUseUsageDescription "نستخدم موقعك عشان نوريك مكانك بالخريطة، ونوجّهك للمكان اللي تبيه، ونحسب نسبة الربيع حولك."
 set_s NSLocationAlwaysAndWhenInUseUsageDescription "عشان وسمي يكمّل يسجّل جرتك ويوجّهك وينبهك إذا ضعت بالبر حتى لو قفلت الشاشة، ويوقف إذا وقفت التسجيل."
-set_s NSCameraUsageDescription "نستخدم الكاميرا عشان تصور النبتة ونقول لك اسمها."
+set_s NSCameraUsageDescription "نستخدم الكاميرا لكشف الفقع في الأرض أمامك، ولتصوير النبتة ومعرفة اسمها. الفحص داخل جوالك."
 set_s NSMicrophoneUsageDescription "عشان وسمي يسمع صوت الموقع اللي يرسله خويك من اللاسلكي ويقرا مكانه. ما نسجل ولا نرسل الصوت."
 set_s NSPhotoLibraryUsageDescription "عشان تختار صورة نبتة من صورك ونقول لك اسمها."
 set_s NSMotionUsageDescription "نستخدم بوصلة الجوال عشان الخريطة تلف مع اتجاهك."
@@ -54,6 +54,8 @@ cat > ios/App/App.entitlements <<'PL'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>aps-environment</key><string>production</string></dict></plist>
 PL
+# الشراء من أبل: درب وسمي واشتراك الموسم
+python3 iap/patch.py
 # ودجت المواسم للشاشة الرئيسية وشاشة القفل
 ruby widget/add-target.rb
 echo "Info.plist جاهز"
