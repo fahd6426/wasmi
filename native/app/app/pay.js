@@ -7,15 +7,18 @@
   function A(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function left() { return s.t ? Math.max(0, Math.ceil((s.t + 7 * DAY - Date.now()) / DAY)) : 0; }
   function sos() { try { return Date.now() < +(sessionStorage.getItem('w_sos') || 0); } catch (e) { return false; } }
-  function has(k) { return k === 'darb' ? !!s.d || left() > 0 : !!s.s && (!s.u || Date.now() < s.u + 16 * DAY); }
+  /* مفتاح التجربة: يفتح كل شي بتيست فلايت بس، ويشتغل ويطفي من data/notice.json (test) بدون تحديث */
+  function tst() { try { return !!s.b && localStorage.getItem('w_tst') === '1'; } catch (e) { return false; } }
+  function has(k) { return tst() ? true : k === 'darb' ? !!s.d || left() > 0 : !!s.s && (!s.u || Date.now() < s.u + 16 * DAY); }
   function take(o) {
     if (!o || o.darb === undefined) return; var was = has('darb') + '' + has('season');
-    s = { d: o.darb ? 1 : 0, t: o.trial || 0, s: o.season ? 1 : 0, u: o.until || 0, p: o.plan || '' };
+    s = { d: o.darb ? 1 : 0, t: o.trial || 0, s: o.season ? 1 : 0, u: o.until || 0, p: o.plan || '', b: o.beta === undefined ? s.b : o.beta ? 1 : 0 };
     try { localStorage.setItem('w_pay', JSON.stringify(s)); } catch (e) {}
     if (was !== has('darb') + '' + has('season')) window.dispatchEvent(new Event('wpay'));
   }
   function sync() { return ST ? ST.status().then(take).catch(function () {}) : Promise.resolve(); }
-  var ready = sync(); if (ST && ST.addListener) ST.addListener('change', sync);
+  function flag() { return Promise.race([fetch('/data/notice.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { var w = tst(); try { localStorage.setItem('w_tst', j && j.test === true ? '1' : '0'); } catch (e) {} if (w !== tst()) window.dispatchEvent(new Event('wpay')); }), new Promise(function (ok) { setTimeout(ok, 4000); })]).catch(function () {}); }
+  var ready = sync().then(function () { return s.b ? flag() : 0; }); if (ST && ST.addListener) ST.addListener('change', sync);
   function load() { return items ? Promise.resolve(items) : ST ? ST.products().then(function (r) { var m = {}; (r.items || []).forEach(function (x) { m[x.id] = x; }); if (!m[DARB] && !m[YR]) throw 0; return items = m; }) : Promise.reject(); }
 
   var css = '#wPay{position:fixed;inset:0;z-index:2147483600;background:rgba(10,5,2,.72);display:flex;align-items:flex-end;font-family:Tajawal,system-ui,sans-serif;color:#FAF3E6;direction:rtl}'

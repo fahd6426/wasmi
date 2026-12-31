@@ -19,6 +19,8 @@ fs.copyFileSync(path.join(__dirname, 'native-bridge.js'), path.join(OUT, 'native
   for (const f of ['leaflet.js', 'leaflet.css']) cp(path.join(N, 'leaflet/dist', f), path.join(F, 'lf', f));
   const K = (process.env.FAQA_KEY || '').trim(), p = path.join(OUT, 'faqa.html');
   if (!/^[\w-]{22}$/.test(K)) { if (process.env.NEED_KEY === '1') { console.error('FAQA_KEY ناقص'); process.exit(1); } console.warn('تنبيه: بدون FAQA_KEY صفحة الفقع ما تفتح'); }
+  /* نتأكد إن المفتاح يفتح ملفات الفقع فعلاً قبل ما نبني */
+  if (K) { const c = require('crypto'), b = fs.readFileSync(path.join(__dirname, 'app/faqa/s.bin')), d = c.createDecipheriv('aes-128-gcm', Buffer.from(K, 'base64url'), b.subarray(0, 12)); d.setAuthTag(b.subarray(-16)); try { d.update(b.subarray(12, -16)); d.final(); console.log('مفتاح الفقع صحيح'); } catch (e) { console.error('FAQA_KEY غلط: ما يفتح ملفات الفقع'); process.exit(1); } }
   fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('@@FK@@', K));
 }
 // اسم القارمن داخل التطبيق: درب وسمي (الموقع ما يتغير)

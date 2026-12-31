@@ -46,6 +46,8 @@ import StoreKit
             default: break
             }
         }
+        /* نسخة تيست فلايت بس، ونسخة المتجر دايم false */
+        o["beta"] = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
         return o
     }
     @objc func status(_ call: CAPPluginCall) { Task { call.resolve(await self.now()) } }
