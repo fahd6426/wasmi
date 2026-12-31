@@ -24,5 +24,10 @@
   "lines": [
    "يرجى تحديث التطبيق للمتابعة"
   ]
- }
+ },
+ "faqa": {
+  "open": true,
+  "cam": true
+ },
+ "test": true
 }
