@@ -19,7 +19,7 @@ jobs:
         working-directory: native
         run: |
           npm install --no-audit --no-fund
-          TOUR=1 node build-www.js
+          node build-www.js
       - name: بناء مشروع iOS
         working-directory: native
         run: |
@@ -31,22 +31,23 @@ jobs:
         working-directory: native/ios/App
         run: |
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -20
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > $RUNNER_TEMP/b.log 2>&1; r=$?; grep -E "error:|warning: .*ShareVC|BUILD" $RUNNER_TEMP/b.log | sort -u | tail -30; exit $r
       - name: تشغيل بالمحاكي وتصوير
         working-directory: native
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name'] and 'Pro' in x['name'] and 'Max' in x['name']];print(c[-1]['udid'])")
           echo "UDID=$UDID"
-          xcrun simctl boot "$UDID"; sleep 25
+          xcrun simctl bootstatus "$UDID" -b; sleep 40
           APP=$(find ios/App/build -name 'App.app' -path '*iphonesimulator*' | head -1)
-          xcrun simctl install "$UDID" "$APP"
+          ls "$APP/PlugIns"; plutil -p "$APP/PlugIns/WasmiShare.appex/Info.plist"; xcrun simctl install "$UDID" "$APP"; xcrun simctl listapps "$UDID" | grep -i "wasmii" | head
           xcrun simctl privacy "$UDID" grant location-always com.wasmii.app || true
           xcrun simctl privacy "$UDID" grant notifications com.wasmii.app || true
           xcrun simctl location "$UDID" set 26.5750,42.2380 || true
           mkdir -p shots
           xcrun simctl io "$UDID" recordVideo --codec=h264 shots/wasmii-app.mp4 & REC=$!
           xcrun simctl launch "$UDID" com.wasmii.app
-          for i in $(seq -w 1 55); do sleep 2; xcrun simctl io "$UDID" screenshot shots/s$i.png >/dev/null 2>&1; done
+          sleep 25; xcrun simctl openurl "$UDID" "wasmii://garmin.html#q=26.6326%2C%2041.8824"; for i in $(seq -w 1 12); do sleep 4; xcrun simctl io "$UDID" screenshot shots/s$i.png >/dev/null 2>&1; done
+          xcrun simctl spawn "$UDID" pluginkit -m -p com.apple.share-services 2>&1 | grep -i wasm || true
           kill -INT $REC; sleep 3
           ls -la shots
       - uses: actions/upload-artifact@v4
