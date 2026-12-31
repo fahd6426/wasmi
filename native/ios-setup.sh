@@ -58,4 +58,6 @@ PL
 python3 iap/patch.py
 # ودجت المواسم للشاشة الرئيسية وشاشة القفل
 ruby widget/add-target.rb
+# «وسمي» بقائمة المشاركة
+ruby share/add-target.rb
 echo "Info.plist جاهز"
