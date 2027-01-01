@@ -1,16 +1,49 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>وسمي</title><meta name="theme-color" content="#150b06">
-<link rel="stylesheet" href="/assets/ml/fonts.css"></head>
-<body class="ap">
+<link rel="stylesheet" href="/assets/ml/fonts.css"><style>
+/* الرئيسية: السما شاشة كاملة، وقوس الموسم (نجمة لكل يوم) */
+.hm{position:relative;overflow-x:hidden}
+.sky{position:absolute;top:0;right:0;left:0;height:max(68vh,500px);overflow:hidden;background:#120c12}
+.hm .sky .im{height:var(--ih,100%);-webkit-mask:linear-gradient(#000 var(--mk,78%),transparent);mask:linear-gradient(#000 var(--mk,78%),transparent);object-position:var(--ox,50%) 50%;transform-origin:50% 70%;animation:dr 46s ease-in-out infinite alternate}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%}
+.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,8,6,.5),rgba(14,8,6,0) 20%,rgba(14,8,6,0) 34%,rgba(21,11,6,.62) 66%,#150b06 97%)}
+.sky.lt::after{background:linear-gradient(rgba(14,8,6,.5),rgba(14,8,6,.14) 20%,rgba(14,8,6,.2) 36%,rgba(21,11,6,.72) 66%,#150b06 97%)}
+@keyframes dr{from{transform:scale(1.02)}to{transform:scale(1.11)}}
+.hm .in{position:relative;padding-bottom:14px}.hm .hd{height:56px;margin-bottom:0}.hm .hd img{width:104px;height:54px}
+.ap.hm .rb{background:rgba(20,11,8,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.hm .rb.on::after{border-color:#2b1a12}
+.hm #nt{margin:6px 0 0}#nt:not([hidden])+.sn{height:clamp(214px,27vh,300px)}
+.sn{display:flex;flex-direction:column;justify-content:flex-end;height:clamp(232px,38.500vh,390px);text-align:center}
+.sn svg{display:block;width:100%;height:auto;overflow:visible}
+.sn .en{display:flex;justify-content:space-between;margin-top:-12px;font-size:15.5px;font-weight:700;line-height:1.35}.sn .en span:first-child{text-align:right;color:#f3c983}.sn .en span:last-child{text-align:left}
+.sn h1{margin:-2px 0 0;font-size:clamp(54px,18vw,74px);font-weight:800;line-height:1.18;color:#FFF8EC;text-shadow:0 2px 26px rgba(14,8,6,.55)}
+.tk{stroke-width:2.200;stroke-linecap:round}
+.db{position:relative;display:flex;align-items:center;gap:15px;min-height:88px;margin-top:16px;padding:12px 18px;border-radius:26px;overflow:hidden;background:#c98a35;color:#FFF8EC}
+.db .im{object-position:50% 88%}.db .sh{background:linear-gradient(to left,rgba(58,27,6,.82),rgba(74,36,8,.5) 55%,rgba(74,36,8,.12))}
+.db>svg,.db>span:not(.sh){position:relative}.db>span:not(.sh){flex:1}.db b{display:block;font-size:24px;font-weight:800;line-height:1.3}.db em{display:block;font-style:normal;font-size:15.5px;font-weight:500}
+.db .nd{transform-origin:24px 24px;animation:nd 2.400s cubic-bezier(.3,1.500,.5,1) .3s both}@keyframes nd{from{transform:rotate(-150deg)}to{transform:rotate(0)}}
+.hm .g2{margin-top:12px}.hm .cd.b{height:clamp(124px,16.500vh,180px);border-radius:26px}.hm .cd b{right:16px;bottom:11px;font-size:20px}
+.hm a:active{opacity:.86}.hm a:focus-visible,.hm button:focus-visible{outline:3px solid #f3c983;outline-offset:3px;border-radius:20px}
+@media(prefers-reduced-motion:reduce){.sky .im,.db .nd{animation:none}}
+</style></head>
+<body class="ap hm">
+<div class="sky" id="sky"><img class="im" id="hi" src="/assets/v2/mw_p.webp" alt=""><canvas id="tw" aria-hidden="true"></canvas></div>
 <main class="in"><div class="hd"><img src="/app/logo.svg" alt="وسمي"><button class="rb" id="bl" aria-label="الإشعارات"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 7h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></button></div>
 <div id="nt" hidden><button id="ntx" aria-label="إغلاق">✕</button><b id="ntt"></b><p id="ntp"></p></div>
-<a class="hero" href="/seasons.html"><img class="im" id="hi" src="/assets/v2/h_places_p.webp" alt=""><span class="sh"></span><span class="tx" style="display:block"><small>الموسم الحين</small><h1 id="hn">&nbsp;</h1><span class="rw2"><span id="hd"></span><span id="hl"></span></span><span class="pr" style="display:block"><i id="hp" style="width:0"></i></span></span></a>
-<a class="gb" href="/garmin.html"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.500"/><path d="M15.800 8.200l-2.200 5.400-5.400 2.200 2.200-5.400z"/></svg><span><b>افتح القارمن</b><em>خريطة البر وتوجيهك فيه</em></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg></a>
+<a class="sn" href="/seasons.html"><svg id="arc" viewBox="0 0 350 78" aria-hidden="true"></svg><span class="en"><span id="hd"></span><span id="hl"></span></span><h1 id="hn">&nbsp;</h1></a>
+<a class="db" href="/garmin.html"><img class="im" src="/assets/v2/h_places_p.webp" alt=""><span class="sh"></span><svg aria-hidden="true" width="52" height="52" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21.500" stroke="#f3c983" stroke-width="2"/><path d="M24 5v4M24 39v4M5 24h4M39 24h4" stroke="#f3c983" stroke-width="2" stroke-linecap="round"/><g class="nd"><path d="M33 15l-5.500 12.500L20.500 20.500z" fill="#f3c983"/><path d="M15 33l12.500-5.500L20.500 20.500z" fill="#FFF8EC"/></g></svg><span><b>افتح القارمن</b><em>خريطة البر وتوجيهك فيه</em></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.500L8 12l6.500 6.500"/></svg></a>
 <div class="g2"><a class="cd b" href="/camera.html"><img class="im" src="/assets/v2/macro.webp" alt="" style="object-position:50% 50%"><span class="sh"></span><b>كاشف الفقع</b></a><a class="cd b" href="/green.html"><img class="im" src="/assets/v2/h_green_p.webp" alt="" style="object-position:60% 72%"><span class="sh"></span><b>وسمت أرضك؟</b></a></div></main>
 <script src="/seasons-data.js"></script><script>
-(function(){var $=function(i){return document.getElementById(i)},IM={'المربعانية':'h_mw_p','الشبط':'h_fire_p','العقارب':'h_green_p','الحميمين':'h_green_p','الوسم':'h_rules_p'};
-function go(){var x=seasonNow(),c=S[x.cur],n=S[x.nx];$('hn').textContent=c.n;$('hd').textContent='اليوم '+AR(x.day)+' من '+AR(x.len);$('hl').textContent='باقي على '+n.n+' '+(x.left===1?'يوم':x.left===2?'يومين':AR(x.left)+' '+daysWord(x.left));$('hp').style.width=Math.round(x.day/x.len*100)+'%';var s='/assets/v2/'+(IM[c.n]||'h_places_p')+'.webp';if($('hi').getAttribute('src')!==s)$('hi').src=s}
-go();document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
+(function(){var $=function(i){return document.getElementById(i)},IM={'المربعانية':['mw_p',1],'الشبط':['s_shabat_p',1,'80%','50%','70%'],'العقارب':['s_khuzama_p',0,'80%','50%','72%'],'الحميمين':['s_rabee_p',0,'80%','60%','72%'],'الوسم':['rules_p',1]},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pos(i,n){var a=(.5-(i+.5)/n)*1.06,R=324;return [175+R*Math.sin(a),336-R*Math.cos(a)+4,a]}
+function arc(x){var h='',n=x.len;for(var i=0;i<n;i++){var p=pos(i,n),d=i<x.day-1,u=Math.sin(p[2]),v=-Math.cos(p[2]),L=d?9:6;h+='<path class="tk" data-i="'+i+'" d="M'+(p[0]).toFixed(1)+' '+(p[1]).toFixed(1)+'l'+(-u*L).toFixed(1)+' '+(-v*L).toFixed(1)+'" stroke="'+(d?'#f3c983':'rgba(255,248,236,.36)')+'"/>'}
+ h+='<defs><radialGradient id="gl"><stop offset="0" stop-color="#ffe2ab" stop-opacity=".85"/><stop offset=".4" stop-color="#f3c983" stop-opacity=".28"/><stop offset="1" stop-color="#f3c983" stop-opacity="0"/></radialGradient></defs><g id="st"><circle r="30" fill="url(#gl)"/><path d="M0-15C1.400-4 4-1.400 15 0 4 1.400 1.400 4 0 15-1.400 4-4 1.400-15 0-4-1.400-1.400-4 0-15z" fill="#FFF8EC"/></g>';$('arc').innerHTML=h;
+ var g=$('st'),T=$('arc').querySelectorAll('.tk'),to=x.day-1;function at(f){var p=pos(f,n);g.setAttribute('transform','translate('+p[0].toFixed(1)+' '+(p[1]+4).toFixed(1)+')');for(var i=0;i<T.length;i++)T[i].style.opacity=i<to&&i>f?.3:Math.abs(i-f)<.5?0:1}
+ if(calm||arc.ok)return at(to);arc.ok=1;var t0=0;requestAnimationFrame(function f(t){t0=t0||t;var k=Math.min(1,(t-t0)/1900),e=1-Math.pow(1-k,3);at(to*e);if(k<1)requestAnimationFrame(f)})}
+/* نجوم تلمع بهدوء فوق صورة الليل */
+var tm;function twinkle(on){cancelAnimationFrame(tm);var c=$('tw'),q=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1),W=c.width=c.clientWidth*d,H=c.height=c.clientHeight*d,A=[];if(!on||calm)return;for(var i=0;i<46;i++)A.push([Math.random()*W,Math.pow(Math.random(),1.300)*H*.56,(.5+Math.random()*Math.random()*1.500)*d,Math.random()*7,.5+Math.random()*1.300]);
+ var l=0;(function f(t){tm=requestAnimationFrame(f);if(t-l<50)return;l=t;q.clearRect(0,0,W,H);for(var i=0;i<A.length;i++){var s=A[i];q.globalAlpha=Math.pow(.5+.5*Math.sin(t/1000*s[4]+s[3]),3)*.95;q.fillStyle='#fff6e2';q.beginPath();q.arc(s[0],s[1],s[2],0,7);q.fill()}})(0)}
+function go(){var x=seasonNow(),c=S[x.cur],n=S[x.nx],m=IM[c.n]||['places_p',0];$('hn').textContent=c.n;$('hd').textContent='اليوم '+AR(x.day)+' من '+AR(x.len);$('hl').textContent=n.n+' بعد '+(x.left===1?'يوم':x.left===2?'يومين':AR(x.left)+' '+daysWord(x.left));$('hn').style.fontSize=c.n.length>10?'52px':'';var s='/assets/v2/'+m[0]+'.webp';if($('hi').getAttribute('src')!==s)$('hi').src=s;$('sky').classList.toggle('lt',!m[1]);$('hi').style.cssText='--ih:'+(m[2]||'100%')+';--ox:'+(m[3]||'50%')+';--mk:'+(m[4]||'78%');arc(x);twinkle(m[1])}
+go();document.addEventListener('visibilitychange',function(){if(document.hidden)cancelAnimationFrame(tm);else go()});
 /* رسالة الرئيسية: نصها من data/notice.json بالموقع */
 fetch('/data/notice.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){var g=j&&j.home13,k='w_nth';if(!g||!g.on||!(Date.now()<Date.parse(g.until))||localStorage.getItem(k)===String(g.id))return;$('ntt').textContent=g.title||'';$('ntp').textContent=(g.lines||[]).join(' ');$('nt').hidden=false;$('ntx').onclick=function(){$('nt').hidden=true;try{localStorage.setItem(k,String(g.id))}catch(e){}}}).catch(function(){});
 /* وسمت أرضك تتبع اشتراك الموسم، والصفحة نفسها تعرضه */
